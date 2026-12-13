@@ -12,9 +12,9 @@ const Goal = db.define('Goal', {
         type: DataTypes.INTEGER,
         allowNull: false,
         validate: {
-            isInt: true,
-            min: 500,
-            max: 10000
+            isInt: { msg: 'dailyGoalMl must be a whole number' },
+            min: { args: [500], msg: 'dailyGoalMl must be at least 500' },
+            max: { args: [10000], msg: 'dailyGoalMl cannot be more than 10000' }
         }
     },
     reminderIntervalMinutes: {
@@ -22,9 +22,9 @@ const Goal = db.define('Goal', {
         allowNull: false,
         defaultValue: 60,
         validate: {
-            isInt: true,
-            min: 15,
-            max: 480
+            isInt: { msg: 'reminderIntervalMinutes must be a whole number' },
+            min: { args: [15], msg: 'reminderIntervalMinutes must be at least 15' },
+            max: { args: [480], msg: 'reminderIntervalMinutes cannot be more than 480' }
         }
     }
 });

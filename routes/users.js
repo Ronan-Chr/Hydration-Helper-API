@@ -2,11 +2,12 @@ const express = require('express');
 const { User, Goal, IntakeLog, Condition } = require('../database/setup');
 
 const validateId = require('../middleware/validateId');
+const requireBody = require('../middleware/requireBody');
 
 const router = express.Router();
 
 // GET /api/users - Get all users
-router.get('/', async (req, res) => {
+router.get('/', async (req, res, next) => {
     try {
         const users = await User.findAll({
             order: [['id', 'ASC']]
@@ -19,13 +20,12 @@ router.get('/', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error fetching users:', error);
-        res.status(500).json({ error: 'Failed to fetch users' });
+        next(error);
     }
 });
 
 // GET /api/users/:id - Get single user
-router.get('/:id', validateId, async (req, res) => {
+router.get('/:id', validateId, async (req, res, next) => {
     try {
         const user = await User.findByPk(req.params.id, {
             include: [Goal, IntakeLog, Condition]
@@ -38,13 +38,12 @@ router.get('/:id', validateId, async (req, res) => {
         res.json(user);
 
     } catch (error) {
-        console.error('Error fetching user:', error);
-        res.status(500).json({ error: 'Failed to fetch user' });
+        next(error);
     }
 });
 
 // POST /api/users - Create new user
-router.post('/', async (req, res) => {
+router.post('/', requireBody, async (req, res, next) => {
     try {
         const { username, email, weightKg, age, activityLevel, climate } = req.body;
 
@@ -71,13 +70,12 @@ router.post('/', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error creating user:', error);
-        res.status(500).json({ error: 'Failed to create user' });
+        next(error);
     }
 });
 
 // PUT /api/users/:id - Update user
-router.put('/:id', validateId, async (req, res) => {
+router.put('/:id', validateId, requireBody, async (req, res, next) => {
     try {
         const { username, email, weightKg, age, activityLevel, climate } = req.body;
 
@@ -104,13 +102,12 @@ router.put('/:id', validateId, async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error updating user:', error);
-        res.status(500).json({ error: 'Failed to update user' });
+        next(error);
     }
 });
 
 // DELETE /api/users/:id - Delete user
-router.delete('/:id', validateId, async (req, res) => {
+router.delete('/:id', validateId, async (req, res, next) => {
     try {
         // Find user
         const user = await User.findByPk(req.params.id);
@@ -127,8 +124,7 @@ router.delete('/:id', validateId, async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error deleting user:', error);
-        res.status(500).json({ error: 'Failed to delete user' });
+        next(error);
     }
 });
 

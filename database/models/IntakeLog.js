@@ -12,14 +12,17 @@ const IntakeLog = db.define('IntakeLog', {
         type: DataTypes.INTEGER,
         allowNull: false,
         validate: {
-            isInt: true,
-            min: 1,
-            max: 5000
+            isInt: { msg: 'amountMl must be a whole number' },
+            min: { args: [1], msg: 'amountMl must be at least 1' },
+            max: { args: [5000], msg: 'amountMl cannot be more than 5000' }
         }
     },
     loggedAt: {
         type: DataTypes.DATE,
-        defaultValue: DataTypes.NOW
+        defaultValue: DataTypes.NOW,
+        validate: {
+            isDate: { msg: 'loggedAt must be a valid date' }
+        }
     }
 });
 

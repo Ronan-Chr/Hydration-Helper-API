@@ -13,7 +13,7 @@ const User = db.define('User', {
         allowNull: false,
         unique: true,
         validate: {
-            notEmpty: true
+            notEmpty: { msg: 'username cannot be empty' }
         }
     },
     email: {
@@ -21,24 +21,25 @@ const User = db.define('User', {
         allowNull: false,
         unique: true,
         validate: {
-            isEmail: true
+            isEmail: { msg: 'email must be a valid email address' }
         }
     },
     weightKg: {
         type: DataTypes.FLOAT,
         allowNull: false,
         validate: {
-            min: 20,
-            max: 400
+            isFloat: { msg: 'weightKg must be a number' },
+            min: { args: [20], msg: 'weightKg must be at least 20' },
+            max: { args: [400], msg: 'weightKg cannot be more than 400' }
         }
     },
     age: {
         type: DataTypes.INTEGER,
         allowNull: false,
         validate: {
-            isInt: true,
-            min: 1,
-            max: 120
+            isInt: { msg: 'age must be a whole number' },
+            min: { args: [1], msg: 'age must be at least 1' },
+            max: { args: [120], msg: 'age cannot be more than 120' }
         }
     },
     activityLevel: {
@@ -46,7 +47,10 @@ const User = db.define('User', {
         allowNull: false,
         defaultValue: 'moderate',
         validate: {
-            isIn: [['sedentary', 'light', 'moderate', 'active', 'very_active']]
+            isIn: {
+                args: [['sedentary', 'light', 'moderate', 'active', 'very_active']],
+                msg: 'activityLevel must be sedentary, light, moderate, active, or very_active'
+            }
         }
     },
     climate: {
@@ -54,7 +58,10 @@ const User = db.define('User', {
         allowNull: false,
         defaultValue: 'temperate',
         validate: {
-            isIn: [['cold', 'temperate', 'hot', 'humid']]
+            isIn: {
+                args: [['cold', 'temperate', 'hot', 'humid']],
+                msg: 'climate must be cold, temperate, hot, or humid'
+            }
         }
     }
 });

@@ -2,11 +2,12 @@ const express = require('express');
 const { IntakeLog, User } = require('../database/setup');
 
 const validateId = require('../middleware/validateId');
+const requireBody = require('../middleware/requireBody');
 
 const router = express.Router();
 
 // GET /api/intake-logs - Get all intake logs
-router.get('/', async (req, res) => {
+router.get('/', async (req, res, next) => {
     try {
         const intakeLogs = await IntakeLog.findAll({
             order: [['id', 'ASC']]
@@ -19,13 +20,12 @@ router.get('/', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error fetching intake logs:', error);
-        res.status(500).json({ error: 'Failed to fetch intake logs' });
+        next(error);
     }
 });
 
 // GET /api/intake-logs/:id - Get single intake log
-router.get('/:id', validateId, async (req, res) => {
+router.get('/:id', validateId, async (req, res, next) => {
     try {
         const intakeLog = await IntakeLog.findByPk(req.params.id);
 
@@ -36,13 +36,12 @@ router.get('/:id', validateId, async (req, res) => {
         res.json(intakeLog);
 
     } catch (error) {
-        console.error('Error fetching intake log:', error);
-        res.status(500).json({ error: 'Failed to fetch intake log' });
+        next(error);
     }
 });
 
 // POST /api/intake-logs - Create new intake log
-router.post('/', async (req, res) => {
+router.post('/', requireBody, async (req, res, next) => {
     try {
         const { amountMl, loggedAt, userId } = req.body;
 
@@ -72,13 +71,12 @@ router.post('/', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error creating intake log:', error);
-        res.status(500).json({ error: 'Failed to create intake log' });
+        next(error);
     }
 });
 
 // PUT /api/intake-logs/:id - Update intake log
-router.put('/:id', validateId, async (req, res) => {
+router.put('/:id', validateId, requireBody, async (req, res, next) => {
     try {
         const { amountMl, loggedAt } = req.body;
 
@@ -101,13 +99,12 @@ router.put('/:id', validateId, async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error updating intake log:', error);
-        res.status(500).json({ error: 'Failed to update intake log' });
+        next(error);
     }
 });
 
 // DELETE /api/intake-logs/:id - Delete intake log
-router.delete('/:id', validateId, async (req, res) => {
+router.delete('/:id', validateId, async (req, res, next) => {
     try {
         // Find intake log
         const intakeLog = await IntakeLog.findByPk(req.params.id);
@@ -124,8 +121,7 @@ router.delete('/:id', validateId, async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error deleting intake log:', error);
-        res.status(500).json({ error: 'Failed to delete intake log' });
+        next(error);
     }
 });
 

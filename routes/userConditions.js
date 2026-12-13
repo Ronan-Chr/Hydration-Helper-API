@@ -2,11 +2,12 @@ const express = require('express');
 const { UserCondition, User, Condition } = require('../database/setup');
 
 const validateId = require('../middleware/validateId');
+const requireBody = require('../middleware/requireBody');
 
 const router = express.Router();
 
 // GET /api/user-conditions - Get all user conditions
-router.get('/', async (req, res) => {
+router.get('/', async (req, res, next) => {
     try {
         const userConditions = await UserCondition.findAll({
             order: [['id', 'ASC']],
@@ -20,13 +21,12 @@ router.get('/', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error fetching user conditions:', error);
-        res.status(500).json({ error: 'Failed to fetch user conditions' });
+        next(error);
     }
 });
 
 // GET /api/user-conditions/:id - Get single user condition
-router.get('/:id', validateId, async (req, res) => {
+router.get('/:id', validateId, async (req, res, next) => {
     try {
         const userCondition = await UserCondition.findByPk(req.params.id, {
             include: [User, Condition]
@@ -39,13 +39,12 @@ router.get('/:id', validateId, async (req, res) => {
         res.json(userCondition);
 
     } catch (error) {
-        console.error('Error fetching user condition:', error);
-        res.status(500).json({ error: 'Failed to fetch user condition' });
+        next(error);
     }
 });
 
 // POST /api/user-conditions - Create new user condition
-router.post('/', async (req, res) => {
+router.post('/', requireBody, async (req, res, next) => {
     try {
         const { userId, conditionId } = req.body;
 
@@ -86,13 +85,12 @@ router.post('/', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error creating user condition:', error);
-        res.status(500).json({ error: 'Failed to create user condition' });
+        next(error);
     }
 });
 
 // PUT /api/user-conditions/:id - Update user condition
-router.put('/:id', validateId, async (req, res) => {
+router.put('/:id', validateId, requireBody, async (req, res, next) => {
     try {
         const { userId, conditionId } = req.body;
 
@@ -131,13 +129,12 @@ router.put('/:id', validateId, async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error updating user condition:', error);
-        res.status(500).json({ error: 'Failed to update user condition' });
+        next(error);
     }
 });
 
 // DELETE /api/user-conditions/:id - Delete user condition
-router.delete('/:id', validateId, async (req, res) => {
+router.delete('/:id', validateId, async (req, res, next) => {
     try {
         // Find user condition
         const userCondition = await UserCondition.findByPk(req.params.id);
@@ -154,8 +151,7 @@ router.delete('/:id', validateId, async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error deleting user condition:', error);
-        res.status(500).json({ error: 'Failed to delete user condition' });
+        next(error);
     }
 });
 

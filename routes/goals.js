@@ -2,11 +2,12 @@ const express = require('express');
 const { Goal, User } = require('../database/setup');
 
 const validateId = require('../middleware/validateId');
+const requireBody = require('../middleware/requireBody');
 
 const router = express.Router();
 
 // GET /api/goals - Get all goals
-router.get('/', async (req, res) => {
+router.get('/', async (req, res, next) => {
     try {
         const goals = await Goal.findAll({
             order: [['id', 'ASC']]
@@ -19,13 +20,12 @@ router.get('/', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error fetching goals:', error);
-        res.status(500).json({ error: 'Failed to fetch goals' });
+        next(error);
     }
 });
 
 // GET /api/goals/:id - Get single goal
-router.get('/:id', validateId, async (req, res) => {
+router.get('/:id', validateId, async (req, res, next) => {
     try {
         const goal = await Goal.findByPk(req.params.id);
 
@@ -36,13 +36,12 @@ router.get('/:id', validateId, async (req, res) => {
         res.json(goal);
 
     } catch (error) {
-        console.error('Error fetching goal:', error);
-        res.status(500).json({ error: 'Failed to fetch goal' });
+        next(error);
     }
 });
 
 // POST /api/goals - Create new goal
-router.post('/', async (req, res) => {
+router.post('/', requireBody, async (req, res, next) => {
     try {
         const { dailyGoalMl, reminderIntervalMinutes, userId } = req.body;
 
@@ -78,13 +77,12 @@ router.post('/', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error creating goal:', error);
-        res.status(500).json({ error: 'Failed to create goal' });
+        next(error);
     }
 });
 
 // PUT /api/goals/:id - Update goal
-router.put('/:id', validateId, async (req, res) => {
+router.put('/:id', validateId, requireBody, async (req, res, next) => {
     try {
         const { dailyGoalMl, reminderIntervalMinutes } = req.body;
 
@@ -107,13 +105,12 @@ router.put('/:id', validateId, async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error updating goal:', error);
-        res.status(500).json({ error: 'Failed to update goal' });
+        next(error);
     }
 });
 
 // DELETE /api/goals/:id - Delete goal
-router.delete('/:id', validateId, async (req, res) => {
+router.delete('/:id', validateId, async (req, res, next) => {
     try {
         // Find goal
         const goal = await Goal.findByPk(req.params.id);
@@ -130,8 +127,7 @@ router.delete('/:id', validateId, async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error deleting goal:', error);
-        res.status(500).json({ error: 'Failed to delete goal' });
+        next(error);
     }
 });
 

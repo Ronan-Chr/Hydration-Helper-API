@@ -2,11 +2,12 @@ const express = require('express');
 const { Condition, User } = require('../database/setup');
 
 const validateId = require('../middleware/validateId');
+const requireBody = require('../middleware/requireBody');
 
 const router = express.Router();
 
 // GET /api/conditions - Get all conditions
-router.get('/', async (req, res) => {
+router.get('/', async (req, res, next) => {
     try {
         const conditions = await Condition.findAll({
             order: [['id', 'ASC']]
@@ -19,13 +20,12 @@ router.get('/', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error fetching conditions:', error);
-        res.status(500).json({ error: 'Failed to fetch conditions' });
+        next(error);
     }
 });
 
 // GET /api/conditions/:id - Get single condition
-router.get('/:id', validateId, async (req, res) => {
+router.get('/:id', validateId, async (req, res, next) => {
     try {
         const condition = await Condition.findByPk(req.params.id, {
             include: [User]
@@ -38,13 +38,12 @@ router.get('/:id', validateId, async (req, res) => {
         res.json(condition);
 
     } catch (error) {
-        console.error('Error fetching condition:', error);
-        res.status(500).json({ error: 'Failed to fetch condition' });
+        next(error);
     }
 });
 
 // POST /api/conditions - Create new condition
-router.post('/', async (req, res) => {
+router.post('/', requireBody, async (req, res, next) => {
     try {
         const { name, adjustmentType, adjustmentValue, sourceUrl, requiresDoctor } = req.body;
 
@@ -70,13 +69,12 @@ router.post('/', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error creating condition:', error);
-        res.status(500).json({ error: 'Failed to create condition' });
+        next(error);
     }
 });
 
 // PUT /api/conditions/:id - Update condition
-router.put('/:id', validateId, async (req, res) => {
+router.put('/:id', validateId, requireBody, async (req, res, next) => {
     try {
         const { name, adjustmentType, adjustmentValue, sourceUrl, requiresDoctor } = req.body;
 
@@ -102,13 +100,12 @@ router.put('/:id', validateId, async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error updating condition:', error);
-        res.status(500).json({ error: 'Failed to update condition' });
+        next(error);
     }
 });
 
 // DELETE /api/conditions/:id - Delete condition
-router.delete('/:id', validateId, async (req, res) => {
+router.delete('/:id', validateId, async (req, res, next) => {
     try {
         // Find condition
         const condition = await Condition.findByPk(req.params.id);
@@ -125,8 +122,7 @@ router.delete('/:id', validateId, async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error deleting condition:', error);
-        res.status(500).json({ error: 'Failed to delete condition' });
+        next(error);
     }
 });
 

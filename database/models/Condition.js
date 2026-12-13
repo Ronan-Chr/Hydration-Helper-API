@@ -13,25 +13,31 @@ const Condition = db.define('Condition', {
         allowNull: false,
         unique: true,
         validate: {
-            notEmpty: true
+            notEmpty: { msg: 'name cannot be empty' }
         }
     },
     adjustmentType: {
         type: DataTypes.STRING,
         allowNull: false,
         validate: {
-            isIn: [['multiplier', 'flat']]
+            isIn: {
+                args: [['multiplier', 'flat']],
+                msg: 'adjustmentType must be multiplier or flat'
+            }
         }
     },
     adjustmentValue: {
         type: DataTypes.FLOAT,
-        allowNull: false
+        allowNull: false,
+        validate: {
+            isFloat: { msg: 'adjustmentValue must be a number' }
+        }
     },
     sourceUrl: {
         type: DataTypes.STRING,
         allowNull: false,
         validate: {
-            isUrl: true
+            isUrl: { msg: 'sourceUrl must be a valid URL' }
         }
     },
     requiresDoctor: {
