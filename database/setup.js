@@ -1,18 +1,25 @@
 const db = require('./connection');
 const User = require('./models/User');
+const Condition = require('./models/Condition');
+const UserCondition = require('./models/UserCondition');
+const IntakeLog = require('./models/IntakeLog');
 const Goal = require('./models/Goal');
-const Log = require('./models/Log');
-const Reminder = require('./models/Reminder');
 
 // Define Relationships
-User.hasMany(Goal, { foreignKey: { name: 'userId', allowNull: false }, onDelete: 'CASCADE' });
-Goal.belongsTo(User, { foreignKey: { name: 'userId', allowNull: false } });
 
-User.hasMany(Log, { foreignKey: { name: 'userId', allowNull: false }, onDelete: 'CASCADE' });
-Log.belongsTo(User, { foreignKey: { name: 'userId', allowNull: false } });
+// One user has one goal
+User.hasOne(Goal, { foreignKey: { name: 'userId', allowNull: false, unique: true }, onDelete: 'CASCADE' });
+Goal.belongsTo(User, { foreignKey: { name: 'userId', allowNull: false, unique: true } });
 
-User.hasMany(Reminder, { foreignKey: { name: 'userId', allowNull: false }, onDelete: 'CASCADE' });
-Reminder.belongsTo(User, { foreignKey: { name: 'userId', allowNull: false } });
+// One user has many intake logs
+User.hasMany(IntakeLog, { foreignKey: { name: 'userId', allowNull: false }, onDelete: 'CASCADE' });
+IntakeLog.belongsTo(User, { foreignKey: { name: 'userId', allowNull: false } });
+
+// Users and conditions are many-to-many through UserCondition
+User.belongsToMany(Condition, { through: UserCondition, foreignKey: 'userId' });
+Condition.belongsToMany(User, { through: UserCondition, foreignKey: 'conditionId' });
+UserCondition.belongsTo(User, { foreignKey: 'userId' });
+UserCondition.belongsTo(Condition, { foreignKey: 'conditionId' });
 
 // Create the database and tables
 async function setupDatabase() {
@@ -37,7 +44,8 @@ if (require.main === module) {
 module.exports = {
     db,
     User,
-    Goal,
-    Log,
-    Reminder
+    Condition,
+    UserCondition,
+    IntakeLog,
+    Goal
 };

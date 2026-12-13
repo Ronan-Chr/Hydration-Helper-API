@@ -17,16 +17,15 @@ const Goal = db.define('Goal', {
             max: 10000
         }
     },
-    startDate: {
-        type: DataTypes.DATEONLY,
+    reminderIntervalMinutes: {
+        type: DataTypes.INTEGER,
         allowNull: false,
+        defaultValue: 60,
         validate: {
-            isDate: true
+            isInt: true,
+            min: 15,
+            max: 480
         }
-    },
-    isActive: {
-        type: DataTypes.BOOLEAN,
-        defaultValue: true
     }
 });
 

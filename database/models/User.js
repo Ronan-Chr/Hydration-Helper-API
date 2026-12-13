@@ -8,9 +8,10 @@ const User = db.define('User', {
         primaryKey: true,
         autoIncrement: true
     },
-    name: {
+    username: {
         type: DataTypes.STRING,
         allowNull: false,
+        unique: true,
         validate: {
             notEmpty: true
         }
@@ -21,6 +22,39 @@ const User = db.define('User', {
         unique: true,
         validate: {
             isEmail: true
+        }
+    },
+    weightKg: {
+        type: DataTypes.FLOAT,
+        allowNull: false,
+        validate: {
+            min: 20,
+            max: 400
+        }
+    },
+    age: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        validate: {
+            isInt: true,
+            min: 1,
+            max: 120
+        }
+    },
+    activityLevel: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        defaultValue: 'moderate',
+        validate: {
+            isIn: [['sedentary', 'light', 'moderate', 'active', 'very_active']]
+        }
+    },
+    climate: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        defaultValue: 'temperate',
+        validate: {
+            isIn: [['cold', 'temperate', 'hot', 'humid']]
         }
     }
 });

@@ -1,8 +1,8 @@
 const { DataTypes } = require('sequelize');
 const db = require('../connection');
 
-// Log Model
-const Log = db.define('Log', {
+// IntakeLog Model
+const IntakeLog = db.define('IntakeLog', {
     id: {
         type: DataTypes.INTEGER,
         primaryKey: true,
@@ -17,17 +17,10 @@ const Log = db.define('Log', {
             max: 5000
         }
     },
-    drinkType: {
-        type: DataTypes.STRING,
-        defaultValue: 'water',
-        validate: {
-            isIn: [['water', 'tea', 'coffee', 'juice', 'milk', 'other']]
-        }
-    },
     loggedAt: {
         type: DataTypes.DATE,
         defaultValue: DataTypes.NOW
     }
 });
 
-module.exports = Log;
+module.exports = IntakeLog;
