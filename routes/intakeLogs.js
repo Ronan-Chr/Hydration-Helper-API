@@ -1,6 +1,8 @@
 const express = require('express');
 const { IntakeLog, User } = require('../database/setup');
 
+const validateId = require('../middleware/validateId');
+
 const router = express.Router();
 
 // GET /api/intake-logs - Get all intake logs
@@ -23,7 +25,7 @@ router.get('/', async (req, res) => {
 });
 
 // GET /api/intake-logs/:id - Get single intake log
-router.get('/:id', async (req, res) => {
+router.get('/:id', validateId, async (req, res) => {
     try {
         const intakeLog = await IntakeLog.findByPk(req.params.id);
 
@@ -76,7 +78,7 @@ router.post('/', async (req, res) => {
 });
 
 // PUT /api/intake-logs/:id - Update intake log
-router.put('/:id', async (req, res) => {
+router.put('/:id', validateId, async (req, res) => {
     try {
         const { amountMl, loggedAt } = req.body;
 
@@ -105,7 +107,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // DELETE /api/intake-logs/:id - Delete intake log
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', validateId, async (req, res) => {
     try {
         // Find intake log
         const intakeLog = await IntakeLog.findByPk(req.params.id);

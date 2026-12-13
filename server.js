@@ -1,5 +1,8 @@
 const express = require('express');
 const { db } = require('./database/setup');
+const requestLogger = require('./middleware/logger');
+const notFound = require('./middleware/notFound');
+const errorHandler = require('./middleware/errorHandler');
 const userRoutes = require('./routes/users');
 const conditionRoutes = require('./routes/conditions');
 const userConditionRoutes = require('./routes/userConditions');
@@ -10,8 +13,11 @@ require('dotenv').config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware
+// Built-in middleware for parsing JSON
 app.use(express.json());
+
+// Custom logging middleware
+app.use(requestLogger);
 
 // Test database connection
 async function testConnection() {
@@ -44,6 +50,12 @@ app.use('/api/conditions', conditionRoutes);
 app.use('/api/user-conditions', userConditionRoutes);
 app.use('/api/intake-logs', intakeLogRoutes);
 app.use('/api/goals', goalRoutes);
+
+// 404 handler
+app.use(notFound);
+
+// Error handling middleware
+app.use(errorHandler);
 
 // Only start server when running directly, not when testing
 if (require.main === module) {

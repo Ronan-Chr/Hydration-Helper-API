@@ -1,6 +1,8 @@
 const express = require('express');
 const { Goal, User } = require('../database/setup');
 
+const validateId = require('../middleware/validateId');
+
 const router = express.Router();
 
 // GET /api/goals - Get all goals
@@ -23,7 +25,7 @@ router.get('/', async (req, res) => {
 });
 
 // GET /api/goals/:id - Get single goal
-router.get('/:id', async (req, res) => {
+router.get('/:id', validateId, async (req, res) => {
     try {
         const goal = await Goal.findByPk(req.params.id);
 
@@ -82,7 +84,7 @@ router.post('/', async (req, res) => {
 });
 
 // PUT /api/goals/:id - Update goal
-router.put('/:id', async (req, res) => {
+router.put('/:id', validateId, async (req, res) => {
     try {
         const { dailyGoalMl, reminderIntervalMinutes } = req.body;
 
@@ -111,7 +113,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // DELETE /api/goals/:id - Delete goal
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', validateId, async (req, res) => {
     try {
         // Find goal
         const goal = await Goal.findByPk(req.params.id);

@@ -1,6 +1,8 @@
 const express = require('express');
 const { Condition, User } = require('../database/setup');
 
+const validateId = require('../middleware/validateId');
+
 const router = express.Router();
 
 // GET /api/conditions - Get all conditions
@@ -23,7 +25,7 @@ router.get('/', async (req, res) => {
 });
 
 // GET /api/conditions/:id - Get single condition
-router.get('/:id', async (req, res) => {
+router.get('/:id', validateId, async (req, res) => {
     try {
         const condition = await Condition.findByPk(req.params.id, {
             include: [User]
@@ -74,7 +76,7 @@ router.post('/', async (req, res) => {
 });
 
 // PUT /api/conditions/:id - Update condition
-router.put('/:id', async (req, res) => {
+router.put('/:id', validateId, async (req, res) => {
     try {
         const { name, adjustmentType, adjustmentValue, sourceUrl, requiresDoctor } = req.body;
 
@@ -106,7 +108,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // DELETE /api/conditions/:id - Delete condition
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', validateId, async (req, res) => {
     try {
         // Find condition
         const condition = await Condition.findByPk(req.params.id);

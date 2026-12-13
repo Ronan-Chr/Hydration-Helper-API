@@ -1,6 +1,8 @@
 const express = require('express');
 const { User, Goal, IntakeLog, Condition } = require('../database/setup');
 
+const validateId = require('../middleware/validateId');
+
 const router = express.Router();
 
 // GET /api/users - Get all users
@@ -23,7 +25,7 @@ router.get('/', async (req, res) => {
 });
 
 // GET /api/users/:id - Get single user
-router.get('/:id', async (req, res) => {
+router.get('/:id', validateId, async (req, res) => {
     try {
         const user = await User.findByPk(req.params.id, {
             include: [Goal, IntakeLog, Condition]
@@ -75,7 +77,7 @@ router.post('/', async (req, res) => {
 });
 
 // PUT /api/users/:id - Update user
-router.put('/:id', async (req, res) => {
+router.put('/:id', validateId, async (req, res) => {
     try {
         const { username, email, weightKg, age, activityLevel, climate } = req.body;
 
@@ -108,7 +110,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // DELETE /api/users/:id - Delete user
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', validateId, async (req, res) => {
     try {
         // Find user
         const user = await User.findByPk(req.params.id);
