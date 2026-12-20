@@ -1,27 +1,49 @@
 const express = require('express');
+const { Op } = require('sequelize');
 const { IntakeLog, User } = require('../database/setup');
 
 const validateId = require('../middleware/validateId');
 const requireBody = require('../middleware/requireBody');
 const { isOwnerOrAdmin } = require('../middleware/auth');
+const { getPagination, pageInfo, isValidDate, dayRange } = require('./helpers');
 
 const router = express.Router();
 
 // GET /api/intake-logs - Get all intake logs
+// Optional: ?date=YYYY-MM-DD, ?userId= (admins), ?page=, ?limit=
 router.get('/', async (req, res, next) => {
     try {
-        // Admins see everything, users only see their own
+        // Admins see everything (or one user with ?userId=), users only see their own
         const where = req.user.role === 'admin' ? {} : { userId: req.user.id };
+        if (req.user.role === 'admin' && req.query.userId !== undefined) {
+            where.userId = req.query.userId;
+        }
 
-        const intakeLogs = await IntakeLog.findAll({
+        // Only logs from one day
+        if (req.query.date !== undefined) {
+            if (!isValidDate(req.query.date)) {
+                return res.status(400).json({ error: 'date must be written as YYYY-MM-DD' });
+            }
+            const { start, end } = dayRange(req.query.date);
+            where.loggedAt = { [Op.gte]: start, [Op.lt]: end };
+        }
+
+        const pagination = getPagination(req.query);
+        if (pagination.error) {
+            return res.status(400).json({ error: pagination.error });
+        }
+
+        const { rows: intakeLogs, count } = await IntakeLog.findAndCountAll({
             where: where,
-            order: [['id', 'ASC']]
+            order: [['id', 'ASC']],
+            ...pagination.options
         });
 
         res.json({
             message: 'Intake logs retrieved successfully',
             intakeLogs: intakeLogs,
-            total: intakeLogs.length
+            total: count,
+            ...pageInfo(pagination)
         });
 
     } catch (error) {

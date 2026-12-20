@@ -1,23 +1,53 @@
 const express = require('express');
+const { Op } = require('sequelize');
 const { Condition, User } = require('../database/setup');
 
 const validateId = require('../middleware/validateId');
 const requireBody = require('../middleware/requireBody');
 const { requireRole } = require('../middleware/auth');
+const { getPagination, pageInfo } = require('./helpers');
 
 const router = express.Router();
 
 // GET /api/conditions - Get all conditions
+// Optional: ?search= (name), ?adjustmentType=multiplier|flat, ?requiresDoctor=true|false, ?page=, ?limit=
 router.get('/', async (req, res, next) => {
     try {
-        const conditions = await Condition.findAll({
-            order: [['id', 'ASC']]
+        const { search, adjustmentType, requiresDoctor } = req.query;
+        const where = {};
+
+        if (search) {
+            where.name = { [Op.like]: `%${search}%` };
+        }
+        if (adjustmentType) {
+            if (!['multiplier', 'flat'].includes(adjustmentType)) {
+                return res.status(400).json({ error: 'adjustmentType must be multiplier or flat' });
+            }
+            where.adjustmentType = adjustmentType;
+        }
+        if (requiresDoctor !== undefined) {
+            if (!['true', 'false'].includes(requiresDoctor)) {
+                return res.status(400).json({ error: 'requiresDoctor must be true or false' });
+            }
+            where.requiresDoctor = requiresDoctor === 'true';
+        }
+
+        const pagination = getPagination(req.query);
+        if (pagination.error) {
+            return res.status(400).json({ error: pagination.error });
+        }
+
+        const { rows: conditions, count } = await Condition.findAndCountAll({
+            where: where,
+            order: [['id', 'ASC']],
+            ...pagination.options
         });
 
         res.json({
             message: 'Conditions retrieved successfully',
             conditions: conditions,
-            total: conditions.length
+            total: count,
+            ...pageInfo(pagination)
         });
 
     } catch (error) {

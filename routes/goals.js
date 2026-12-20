@@ -4,24 +4,33 @@ const { Goal, User } = require('../database/setup');
 const validateId = require('../middleware/validateId');
 const requireBody = require('../middleware/requireBody');
 const { isOwnerOrAdmin } = require('../middleware/auth');
+const { getPagination, pageInfo } = require('./helpers');
 
 const router = express.Router();
 
 // GET /api/goals - Get all goals
+// Optional: ?page=, ?limit=
 router.get('/', async (req, res, next) => {
     try {
         // Admins see everything, users only see their own
         const where = req.user.role === 'admin' ? {} : { userId: req.user.id };
 
-        const goals = await Goal.findAll({
+        const pagination = getPagination(req.query);
+        if (pagination.error) {
+            return res.status(400).json({ error: pagination.error });
+        }
+
+        const { rows: goals, count } = await Goal.findAndCountAll({
             where: where,
-            order: [['id', 'ASC']]
+            order: [['id', 'ASC']],
+            ...pagination.options
         });
 
         res.json({
             message: 'Goals retrieved successfully',
             goals: goals,
-            total: goals.length
+            total: count,
+            ...pageInfo(pagination)
         });
 
     } catch (error) {

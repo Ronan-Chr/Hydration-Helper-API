@@ -4,25 +4,41 @@ const { UserCondition, User, Condition } = require('../database/setup');
 const validateId = require('../middleware/validateId');
 const requireBody = require('../middleware/requireBody');
 const { isOwnerOrAdmin } = require('../middleware/auth');
+const { getPagination, pageInfo } = require('./helpers');
 
 const router = express.Router();
 
 // GET /api/user-conditions - Get all user conditions
+// Optional: ?conditionId=, ?userId= (admins), ?page=, ?limit=
 router.get('/', async (req, res, next) => {
     try {
-        // Admins see everything, users only see their own
+        // Admins see everything (or one user with ?userId=), users only see their own
         const where = req.user.role === 'admin' ? {} : { userId: req.user.id };
+        if (req.user.role === 'admin' && req.query.userId !== undefined) {
+            where.userId = req.query.userId;
+        }
+        if (req.query.conditionId !== undefined) {
+            where.conditionId = req.query.conditionId;
+        }
 
-        const userConditions = await UserCondition.findAll({
+        const pagination = getPagination(req.query);
+        if (pagination.error) {
+            return res.status(400).json({ error: pagination.error });
+        }
+
+        const { rows: userConditions, count } = await UserCondition.findAndCountAll({
             where: where,
             order: [['id', 'ASC']],
-            include: [User, Condition]
+            include: [User, Condition],
+            distinct: true,
+            ...pagination.options
         });
 
         res.json({
             message: 'User conditions retrieved successfully',
             userConditions: userConditions,
-            total: userConditions.length
+            total: count,
+            ...pageInfo(pagination)
         });
 
     } catch (error) {

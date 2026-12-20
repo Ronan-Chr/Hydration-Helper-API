@@ -541,3 +541,102 @@ describe('Authorization', () => {
         expect(response.status).toBe(200);
     });
 });
+
+describe('Search, filtering, and pagination', () => {
+    test('should search users by username', async () => {
+        const response = await as(adminToken).get('/api/users?search=test_user');
+
+        expect(response.status).toBe(200);
+        expect(response.body.total).toBe(1);
+        expect(response.body.users[0].username).toBe('test_user');
+    });
+
+    test('should return 400 for an invalid activityLevel filter', async () => {
+        const response = await as(adminToken).get('/api/users?activityLevel=lazy');
+
+        expect(response.status).toBe(400);
+    });
+
+    test('should return one page of users', async () => {
+        const response = await as(adminToken).get('/api/users?page=1&limit=1');
+
+        expect(response.status).toBe(200);
+        expect(response.body.users).toHaveLength(1);
+        expect(response.body.page).toBe(1);
+        expect(response.body.limit).toBe(1);
+        expect(response.body.total).toBeGreaterThan(1);
+    });
+
+    test('should return 400 for an invalid limit', async () => {
+        const response = await as(adminToken).get('/api/users?limit=0');
+
+        expect(response.status).toBe(400);
+        expect(response.body.error).toBe('limit must be a whole number from 1 to 100');
+    });
+
+    test('should filter conditions by adjustment type', async () => {
+        const response = await as(adminToken).get('/api/conditions?adjustmentType=flat');
+
+        expect(response.status).toBe(200);
+        expect(response.body.conditions.every(condition => condition.adjustmentType === 'flat')).toBe(true);
+    });
+
+    test('should return 400 for an invalid date filter', async () => {
+        const response = await as(adminToken).get('/api/intake-logs?date=yesterday');
+
+        expect(response.status).toBe(400);
+        expect(response.body.error).toBe('date must be written as YYYY-MM-DD');
+    });
+});
+
+describe('Daily progress', () => {
+    let user;
+    let userId;
+    const today = new Date().toISOString().slice(0, 10);
+
+    beforeAll(async () => {
+        const register = await request(app).post('/api/auth/register').send({
+            username: 'progress_user',
+            email: 'progress.user@example.com',
+            password: 'password123',
+            weightKg: 70,
+            age: 30
+        });
+        user = as(register.body.token);
+        userId = register.body.user.id;
+    });
+
+    test('should return 404 when the user has no goal yet', async () => {
+        const response = await user.get(`/api/users/${userId}/progress`);
+
+        expect(response.status).toBe(404);
+        expect(response.body.error).toBe('This user does not have a goal yet');
+    });
+
+    test("should add up today's water against the goal", async () => {
+        await user.post('/api/goals').send({ dailyGoalMl: 2000, userId: userId });
+        await user.post('/api/intake-logs').send({ amountMl: 500, userId: userId });
+        await user.post('/api/intake-logs').send({ amountMl: 250, userId: userId });
+
+        const response = await user.get(`/api/users/${userId}/progress?date=${today}`);
+
+        expect(response.status).toBe(200);
+        expect(response.body.totalMl).toBe(750);
+        expect(response.body.remainingMl).toBe(1250);
+        expect(response.body.percentComplete).toBe(38);
+        expect(response.body.goalReached).toBe(false);
+    });
+
+    test('should only show logs from the chosen date', async () => {
+        const response = await user.get(`/api/intake-logs?date=${today}`);
+
+        expect(response.status).toBe(200);
+        expect(response.body.total).toBe(2);
+    });
+
+    test("should not let a user see someone else's progress", async () => {
+        const response = await user.get('/api/users/1/progress');
+
+        expect(response.status).toBe(403);
+    });
+});
