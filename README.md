@@ -3,8 +3,10 @@
 A REST API for tracking daily water intake, hydration goals, and the health conditions that change how much water a person needs, with JWT login and role-based access.
 Built with Node.js, Express, Sequelize, and SQLite. Sample data is fictional (Claude and ChatGPT helped make it), and the condition values are not medical advice.
 
-**Live API:** https://hydration-helper-api.onrender.com
-**API documentation:** https://www.postman.com/ronan-chr-6730169/hydration-helper-api/collection/famcfph/hydration-helper-api (or import [`postman_collection.json`](postman_collection.json))
+- **Live API:** https://hydration-helper-api.onrender.com
+- **GitHub repository:** https://github.com/Ronan-Chr/Hydration-Helper-API
+- **Postman collection (import into Postman):** [`postman_collection.json`](postman_collection.json) ([raw file](https://raw.githubusercontent.com/Ronan-Chr/Hydration-Helper-API/main/postman_collection.json))
+- **Postman documentation:** https://www.postman.com/ronan-chr-6730169/hydration-helper-api/collection/famcfph/hydration-helper-api
 
 ## Features
 
