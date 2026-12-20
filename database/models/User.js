@@ -1,4 +1,5 @@
 const { DataTypes } = require('sequelize');
+const bcrypt = require('bcryptjs');
 const db = require('../connection');
 
 // User Model
@@ -63,7 +64,46 @@ const User = db.define('User', {
                 msg: 'climate must be cold, temperate, hot, or humid'
             }
         }
+    },
+    password: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        validate: {
+            notNull: { msg: 'password is required' },
+            // bcrypt only uses the first 72 characters of a password
+            len: { args: [8, 72], msg: 'password must be 8 to 72 characters' }
+        }
+    },
+    role: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        defaultValue: 'user',
+        validate: {
+            isIn: {
+                args: [['user', 'admin']],
+                msg: 'role must be user or admin'
+            }
+        }
+    }
+}, {
+    hooks: {
+        // Hash the password before saving it, so the real password is never stored
+        beforeCreate: async (user) => {
+            user.password = await bcrypt.hash(user.password, 10);
+        },
+        beforeUpdate: async (user) => {
+            if (user.changed('password')) {
+                user.password = await bcrypt.hash(user.password, 10);
+            }
+        }
     }
 });
+
+// Never send the password hash back in a response
+User.prototype.toJSON = function () {
+    const values = { ...this.get() };
+    delete values.password;
+    return values;
+};
 
 module.exports = User;

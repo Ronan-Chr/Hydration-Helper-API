@@ -3,6 +3,7 @@ const { db } = require('./database/setup');
 const requestLogger = require('./middleware/logger');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
+const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/users');
 const conditionRoutes = require('./routes/conditions');
 const userConditionRoutes = require('./routes/userConditions');
@@ -35,6 +36,7 @@ app.get('/', (req, res) => {
         message: 'Welcome to the Hydration Helper API',
         version: '1.0.0',
         endpoints: {
+            auth: '/api/auth',
             users: '/api/users',
             conditions: '/api/conditions',
             userConditions: '/api/user-conditions',
@@ -45,6 +47,7 @@ app.get('/', (req, res) => {
 });
 
 // API Routes
+app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/conditions', conditionRoutes);
 app.use('/api/user-conditions', userConditionRoutes);

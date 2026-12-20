@@ -9,6 +9,7 @@ beforeAll(async () => {
     const user = await User.create({
         username: 'test_user',
         email: 'test.user@example.com',
+        password: 'password123',
         weightKg: 70,
         age: 30,
         activityLevel: 'moderate',
@@ -101,6 +102,7 @@ describe('Users API', () => {
         const newUser = {
             username: 'new_user',
             email: 'new.user@example.com',
+            password: 'password123',
             weightKg: 80,
             age: 25,
             activityLevel: 'active',
@@ -138,6 +140,7 @@ describe('Users API', () => {
         const response = await request(app).post('/api/users').send({
             username: 'another_user',
             email: 'test.user@example.com',
+            password: 'password123',
             weightKg: 70,
             age: 30
         });

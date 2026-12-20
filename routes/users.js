@@ -45,7 +45,7 @@ router.get('/:id', validateId, async (req, res, next) => {
 // POST /api/users - Create new user
 router.post('/', requireBody, async (req, res, next) => {
     try {
-        const { username, email, weightKg, age, activityLevel, climate } = req.body;
+        const { username, email, password, weightKg, age, activityLevel, climate } = req.body;
 
         // Validate input
         if (username === undefined || email === undefined || weightKg === undefined || age === undefined) {
@@ -54,10 +54,11 @@ router.post('/', requireBody, async (req, res, next) => {
             });
         }
 
-        // Create user
+        // Create user (the User model hashes the password before saving it)
         const newUser = await User.create({
             username,
             email,
+            password,
             weightKg,
             age,
             activityLevel,
