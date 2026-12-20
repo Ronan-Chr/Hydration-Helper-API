@@ -84,6 +84,12 @@ const User = db.define('User', {
                 msg: 'role must be user or admin'
             }
         }
+    },
+    // Goes up by 1 on logout, which makes every older login token stop working
+    tokenVersion: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 0
     }
 }, {
     hooks: {
@@ -99,10 +105,11 @@ const User = db.define('User', {
     }
 });
 
-// Never send the password hash back in a response
+// Never send the password hash (or token version) back in a response
 User.prototype.toJSON = function () {
     const values = { ...this.get() };
     delete values.password;
+    delete values.tokenVersion;
     return values;
 };
 

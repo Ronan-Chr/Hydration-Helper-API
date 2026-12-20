@@ -4,13 +4,14 @@ const jwt = require('jsonwebtoken');
 const { User } = require('../database/setup');
 
 const requireBody = require('../middleware/requireBody');
-const { requireAuth, loggedOutTokens } = require('../middleware/auth');
+const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
-// Make a login token that says "this is user #id with this role" and expires in 7 days
+// Make a login token that says "this is user #id" and expires in 7 days.
+// The version lets logout cancel every token made before it.
 const makeToken = (user) => {
-    return jwt.sign({ userId: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
+    return jwt.sign({ userId: user.id, role: user.role, version: user.tokenVersion }, process.env.JWT_SECRET, { expiresIn: '7d' });
 };
 
 // POST /api/auth/register - Create an account and log in
@@ -80,12 +81,18 @@ router.post('/login', requireBody, async (req, res, next) => {
 });
 
 // POST /api/auth/logout - Log out so the token stops working
-router.post('/logout', requireAuth, (req, res) => {
-    loggedOutTokens.add(req.token);
+router.post('/logout', requireAuth, async (req, res, next) => {
+    try {
+        const user = await User.findByPk(req.user.id);
+        await user.increment('tokenVersion');
 
-    res.json({
-        message: 'Logged out successfully'
-    });
+        res.json({
+            message: 'Logged out successfully'
+        });
+
+    } catch (error) {
+        next(error);
+    }
 });
 
 // GET /api/auth/me - Get the logged in user

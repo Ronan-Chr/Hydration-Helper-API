@@ -1,11 +1,9 @@
 // Auth middleware: runs before protected routes.
 // Checks the login token (JWT) sent in the Authorization header and finds out who the user is.
 const jwt = require('jsonwebtoken');
+const { User } = require('../database/setup');
 
-// Tokens from users who logged out. They stop working right away instead of waiting to expire.
-const loggedOutTokens = new Set();
-
-const requireAuth = (req, res, next) => {
+const requireAuth = async (req, res, next) => {
     const header = req.headers.authorization || ''; // looks like "Bearer <token>"
     const token = header.startsWith('Bearer ') ? header.slice(7) : null;
 
@@ -13,17 +11,24 @@ const requireAuth = (req, res, next) => {
         return res.status(401).json({ error: 'Please log in first' });
     }
 
-    if (loggedOutTokens.has(token)) {
-        return res.status(401).json({ error: 'You have been logged out. Please log in again' });
+    let payload;
+    try {
+        payload = jwt.verify(token, process.env.JWT_SECRET);
+    } catch (error) {
+        return res.status(401).json({ error: 'Your session expired. Please log in again' });
     }
 
     try {
-        const payload = jwt.verify(token, process.env.JWT_SECRET);
-        req.user = { id: payload.userId, role: payload.role }; // routes can now use req.user
-        req.token = token;
+        // Look the user up each time, so logging out or deleting the account works right away
+        const user = await User.findByPk(payload.userId);
+        if (!user || user.tokenVersion !== payload.version) {
+            return res.status(401).json({ error: 'Your session expired. Please log in again' });
+        }
+
+        req.user = { id: user.id, role: user.role }; // routes can now use req.user
         next();
     } catch (error) {
-        res.status(401).json({ error: 'Your session expired. Please log in again' });
+        next(error);
     }
 };
 
@@ -43,4 +48,4 @@ const isOwnerOrAdmin = (req, userId) => {
     return req.user.role === 'admin' || Number(userId) === req.user.id;
 };
 
-module.exports = { requireAuth, requireRole, isOwnerOrAdmin, loggedOutTokens };
+module.exports = { requireAuth, requireRole, isOwnerOrAdmin };

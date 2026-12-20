@@ -1,11 +1,9 @@
 const request = require('supertest');
-const jwt = require('jsonwebtoken');
 const app = require('../server'); // Import your Express app
 const { db, User, Condition, UserCondition, IntakeLog, Goal } = require('../database/setup');
 
-// Login token for an admin, so these tests can reach every endpoint.
-// It is signed directly so no extra user is added to the test database.
-const adminToken = jwt.sign({ userId: 999, role: 'admin' }, process.env.JWT_SECRET);
+// Login token for an admin, so these tests can reach every endpoint
+let adminToken;
 
 // Jest sets NODE_ENV to 'test', so these tests use hydration_test.db instead of the development database
 beforeAll(async () => {
@@ -31,6 +29,18 @@ beforeAll(async () => {
     await UserCondition.create({ userId: user.id, conditionId: condition.id });
     await Goal.create({ dailyGoalMl: 2500, reminderIntervalMinutes: 60, userId: user.id });
     await IntakeLog.create({ amountMl: 500, userId: user.id });
+
+    // Create an admin (user 2) and log in to get a token
+    await User.create({
+        username: 'test_admin',
+        email: 'test.admin@example.com',
+        password: 'password123',
+        role: 'admin',
+        weightKg: 80,
+        age: 40
+    });
+    const login = await request(app).post('/api/auth/login').send({ email: 'test.admin@example.com', password: 'password123' });
+    adminToken = login.body.token;
 });
 
 afterAll(async () => {
@@ -82,8 +92,8 @@ describe('Users API', () => {
         const response = await request(app).get('/api/users').set('Authorization', `Bearer ${adminToken}`);
 
         expect(response.status).toBe(200);
-        expect(response.body.users).toHaveLength(1);
-        expect(response.body.total).toBe(1);
+        expect(response.body.users).toHaveLength(2); // test_user and test_admin
+        expect(response.body.total).toBe(2);
     });
 
     test('should return a user with their goal, logs, and conditions', async () => {
@@ -296,7 +306,7 @@ describe('Goals API', () => {
     });
 
     test('should create a goal for a user without one', async () => {
-        const response = await request(app).post('/api/goals').set('Authorization', `Bearer ${adminToken}`).send({ dailyGoalMl: 3000, userId: 2 });
+        const response = await request(app).post('/api/goals').set('Authorization', `Bearer ${adminToken}`).send({ dailyGoalMl: 3000, userId: 3 });
 
         expect(response.status).toBe(201);
         expect(response.body.goal.dailyGoalMl).toBe(3000);
@@ -327,7 +337,7 @@ describe('Goals API', () => {
 
 describe('Deleting a user', () => {
     test('should delete the user and their goal', async () => {
-        const response = await request(app).delete('/api/users/2').set('Authorization', `Bearer ${adminToken}`);
+        const response = await request(app).delete('/api/users/3').set('Authorization', `Bearer ${adminToken}`);
 
         expect(response.status).toBe(200);
         expect(response.body.message).toBe('User deleted successfully');
@@ -337,9 +347,197 @@ describe('Deleting a user', () => {
     });
 
     test('should return 404 when deleting a user that does not exist', async () => {
-        const response = await request(app).delete('/api/users/2').set('Authorization', `Bearer ${adminToken}`);
+        const response = await request(app).delete('/api/users/3').set('Authorization', `Bearer ${adminToken}`);
 
         expect(response.status).toBe(404);
         expect(response.body.error).toBe('User not found');
+    });
+});
+
+// Sends a request with a login token, like: as(token).get('/api/users')
+const as = (token) => {
+    const call = (method) => (url) => request(app)[method](url).set('Authorization', `Bearer ${token}`);
+    return { get: call('get'), post: call('post'), put: call('put'), delete: call('delete') };
+};
+
+const newAccount = {
+    username: 'signup_user',
+    email: 'signup.user@example.com',
+    password: 'password123',
+    weightKg: 65,
+    age: 22
+};
+
+describe('Authentication', () => {
+    test('should register a user, hash the password, and ignore a requested role', async () => {
+        const response = await request(app).post('/api/auth/register').send({ ...newAccount, role: 'admin' });
+
+        expect(response.status).toBe(201);
+        expect(response.body.user.role).toBe('user');
+        expect(response.body.user.password).toBeUndefined();
+        expect(response.body.token).toBeDefined();
+
+        const stored = await User.findByPk(response.body.user.id);
+        expect(stored.password).not.toBe(newAccount.password);
+    });
+
+    test('should return 400 when register fields are missing', async () => {
+        const response = await request(app).post('/api/auth/register').send({ email: 'missing@example.com' });
+
+        expect(response.status).toBe(400);
+        expect(response.body.error).toBe('username, email, password, weightKg, and age are required');
+    });
+
+    test('should return 400 for a password that is too short', async () => {
+        const response = await request(app).post('/api/auth/register').send({ ...newAccount, email: 'short@example.com', username: 'short_pw', password: 'abc' });
+
+        expect(response.status).toBe(400);
+        expect(response.body.messages).toContain('password must be 8 to 72 characters');
+    });
+
+    test('should return 409 when the email already has an account', async () => {
+        const response = await request(app).post('/api/auth/register').send({ ...newAccount, username: 'someone_else' });
+
+        expect(response.status).toBe(409);
+    });
+
+    test('should log in and return a token', async () => {
+        const response = await request(app).post('/api/auth/login').send({ email: newAccount.email, password: newAccount.password });
+
+        expect(response.status).toBe(200);
+        expect(response.body.token).toBeDefined();
+        expect(response.body.user.username).toBe('signup_user');
+    });
+
+    test('should return 401 for a wrong password', async () => {
+        const response = await request(app).post('/api/auth/login').send({ email: newAccount.email, password: 'wrongpassword' });
+
+        expect(response.status).toBe(401);
+        expect(response.body.error).toBe('Wrong email or password');
+    });
+
+    test('should return the logged in user', async () => {
+        const login = await request(app).post('/api/auth/login').send({ email: newAccount.email, password: newAccount.password });
+        const response = await as(login.body.token).get('/api/auth/me');
+
+        expect(response.status).toBe(200);
+        expect(response.body.email).toBe(newAccount.email);
+    });
+
+    test('should return 401 without a token', async () => {
+        const response = await request(app).get('/api/goals');
+
+        expect(response.status).toBe(401);
+        expect(response.body.error).toBe('Please log in first');
+    });
+
+    test('should return 401 for a fake token', async () => {
+        const response = await as('not-a-real-token').get('/api/goals');
+
+        expect(response.status).toBe(401);
+        expect(response.body.error).toBe('Your session expired. Please log in again');
+    });
+
+    test('should stop the token working after logout', async () => {
+        const login = await request(app).post('/api/auth/login').send({ email: newAccount.email, password: newAccount.password });
+        const user = as(login.body.token);
+
+        const logout = await user.post('/api/auth/logout');
+        expect(logout.status).toBe(200);
+        expect(logout.body.message).toBe('Logged out successfully');
+
+        const response = await user.get('/api/auth/me');
+        expect(response.status).toBe(401);
+    });
+});
+
+describe('Authorization', () => {
+    let user;   // a regular user
+    let userId;
+    let admin;
+
+    beforeAll(async () => {
+        const register = await request(app).post('/api/auth/register').send({
+            username: 'regular_user',
+            email: 'regular.user@example.com',
+            password: 'password123',
+            weightKg: 70,
+            age: 30
+        });
+        user = as(register.body.token);
+        userId = register.body.user.id;
+        admin = as(adminToken);
+    });
+
+    test('should not let a user list all users', async () => {
+        const response = await user.get('/api/users');
+
+        expect(response.status).toBe(403);
+        expect(response.body.error).toBe('You do not have permission to do that');
+    });
+
+    test('should let a user see their own profile', async () => {
+        const response = await user.get(`/api/users/${userId}`);
+
+        expect(response.status).toBe(200);
+        expect(response.body.username).toBe('regular_user');
+    });
+
+    test("should not let a user see someone else's profile", async () => {
+        const response = await user.get('/api/users/1');
+
+        expect(response.status).toBe(403);
+        expect(response.body.error).toBe('You can only access your own data');
+    });
+
+    test('should let a user log water for themselves and only see their own logs', async () => {
+        const create = await user.post('/api/intake-logs').send({ amountMl: 400, userId: userId });
+        expect(create.status).toBe(201);
+
+        const response = await user.get('/api/intake-logs');
+        expect(response.status).toBe(200);
+        expect(response.body.total).toBe(1);
+        expect(response.body.intakeLogs.every(log => log.userId === userId)).toBe(true);
+    });
+
+    test('should not let a user log water for someone else', async () => {
+        const response = await user.post('/api/intake-logs').send({ amountMl: 400, userId: 1 });
+
+        expect(response.status).toBe(403);
+    });
+
+    test('should not let a user add a condition', async () => {
+        const response = await user.post('/api/conditions').send({
+            name: 'Not Allowed',
+            adjustmentType: 'flat',
+            adjustmentValue: 100,
+            sourceUrl: 'https://example.com'
+        });
+
+        expect(response.status).toBe(403);
+    });
+
+    test('should let an admin add a condition', async () => {
+        const response = await admin.post('/api/conditions').send({
+            name: 'Admin Condition',
+            adjustmentType: 'flat',
+            adjustmentValue: 100,
+            sourceUrl: 'https://example.com'
+        });
+
+        expect(response.status).toBe(201);
+    });
+
+    test('should not let a user make themselves an admin', async () => {
+        await user.put(`/api/users/${userId}`).send({ role: 'admin' });
+        const response = await user.get('/api/auth/me');
+
+        expect(response.body.role).toBe('user');
+    });
+
+    test("should let an admin see any user's profile", async () => {
+        const response = await admin.get(`/api/users/${userId}`);
+
+        expect(response.status).toBe(200);
     });
 });
