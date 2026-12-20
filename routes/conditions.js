@@ -3,6 +3,7 @@ const { Condition, User } = require('../database/setup');
 
 const validateId = require('../middleware/validateId');
 const requireBody = require('../middleware/requireBody');
+const { requireRole } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -42,8 +43,8 @@ router.get('/:id', validateId, async (req, res, next) => {
     }
 });
 
-// POST /api/conditions - Create new condition
-router.post('/', requireBody, async (req, res, next) => {
+// POST /api/conditions - Create new condition (admin only)
+router.post('/', requireRole('admin'), requireBody, async (req, res, next) => {
     try {
         const { name, adjustmentType, adjustmentValue, sourceUrl, requiresDoctor } = req.body;
 
@@ -73,8 +74,8 @@ router.post('/', requireBody, async (req, res, next) => {
     }
 });
 
-// PUT /api/conditions/:id - Update condition
-router.put('/:id', validateId, requireBody, async (req, res, next) => {
+// PUT /api/conditions/:id - Update condition (admin only)
+router.put('/:id', validateId, requireRole('admin'), requireBody, async (req, res, next) => {
     try {
         const { name, adjustmentType, adjustmentValue, sourceUrl, requiresDoctor } = req.body;
 
@@ -104,8 +105,8 @@ router.put('/:id', validateId, requireBody, async (req, res, next) => {
     }
 });
 
-// DELETE /api/conditions/:id - Delete condition
-router.delete('/:id', validateId, async (req, res, next) => {
+// DELETE /api/conditions/:id - Delete condition (admin only)
+router.delete('/:id', validateId, requireRole('admin'), async (req, res, next) => {
     try {
         // Find condition
         const condition = await Condition.findByPk(req.params.id);

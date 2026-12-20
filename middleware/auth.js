@@ -27,4 +27,20 @@ const requireAuth = (req, res, next) => {
     }
 };
 
-module.exports = { requireAuth, loggedOutTokens };
+// Role middleware: only lets users with one of these roles through (use after requireAuth)
+// Example: router.post('/', requireRole('admin'), ...)
+const requireRole = (...roles) => {
+    return (req, res, next) => {
+        if (!roles.includes(req.user.role)) {
+            return res.status(403).json({ error: 'You do not have permission to do that' });
+        }
+        next();
+    };
+};
+
+// Ownership check: admins can access anything, users can only access their own data
+const isOwnerOrAdmin = (req, userId) => {
+    return req.user.role === 'admin' || Number(userId) === req.user.id;
+};
+
+module.exports = { requireAuth, requireRole, isOwnerOrAdmin, loggedOutTokens };

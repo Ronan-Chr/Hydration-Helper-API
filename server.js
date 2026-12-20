@@ -3,6 +3,7 @@ const { db } = require('./database/setup');
 const requestLogger = require('./middleware/logger');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
+const { requireAuth } = require('./middleware/auth');
 const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/users');
 const conditionRoutes = require('./routes/conditions');
@@ -48,11 +49,12 @@ app.get('/', (req, res) => {
 
 // API Routes
 app.use('/api/auth', authRoutes);
-app.use('/api/users', userRoutes);
-app.use('/api/conditions', conditionRoutes);
-app.use('/api/user-conditions', userConditionRoutes);
-app.use('/api/intake-logs', intakeLogRoutes);
-app.use('/api/goals', goalRoutes);
+// Everything below needs a login token
+app.use('/api/users', requireAuth, userRoutes);
+app.use('/api/conditions', requireAuth, conditionRoutes);
+app.use('/api/user-conditions', requireAuth, userConditionRoutes);
+app.use('/api/intake-logs', requireAuth, intakeLogRoutes);
+app.use('/api/goals', requireAuth, goalRoutes);
 
 // 404 handler
 app.use(notFound);

@@ -3,13 +3,18 @@ const { IntakeLog, User } = require('../database/setup');
 
 const validateId = require('../middleware/validateId');
 const requireBody = require('../middleware/requireBody');
+const { isOwnerOrAdmin } = require('../middleware/auth');
 
 const router = express.Router();
 
 // GET /api/intake-logs - Get all intake logs
 router.get('/', async (req, res, next) => {
     try {
+        // Admins see everything, users only see their own
+        const where = req.user.role === 'admin' ? {} : { userId: req.user.id };
+
         const intakeLogs = await IntakeLog.findAll({
+            where: where,
             order: [['id', 'ASC']]
         });
 
@@ -33,6 +38,11 @@ router.get('/:id', validateId, async (req, res, next) => {
             return res.status(404).json({ error: 'Intake log not found' });
         }
 
+        // Users can only access their own data (admins can access everything)
+        if (!isOwnerOrAdmin(req, intakeLog.userId)) {
+            return res.status(403).json({ error: 'You can only access your own data' });
+        }
+
         res.json(intakeLog);
 
     } catch (error) {
@@ -50,6 +60,11 @@ router.post('/', requireBody, async (req, res, next) => {
             return res.status(400).json({
                 error: 'amountMl and userId are required'
             });
+        }
+
+        // Users can only add records for themselves (admins can add for anyone)
+        if (!isOwnerOrAdmin(req, userId)) {
+            return res.status(403).json({ error: 'You can only access your own data' });
         }
 
         // Make sure the user exists
@@ -87,6 +102,11 @@ router.put('/:id', validateId, requireBody, async (req, res, next) => {
             return res.status(404).json({ error: 'Intake log not found' });
         }
 
+        // Users can only access their own data (admins can access everything)
+        if (!isOwnerOrAdmin(req, intakeLog.userId)) {
+            return res.status(403).json({ error: 'You can only access your own data' });
+        }
+
         // Update intake log
         await intakeLog.update({
             amountMl: amountMl !== undefined ? amountMl : intakeLog.amountMl,
@@ -111,6 +131,11 @@ router.delete('/:id', validateId, async (req, res, next) => {
 
         if (!intakeLog) {
             return res.status(404).json({ error: 'Intake log not found' });
+        }
+
+        // Users can only access their own data (admins can access everything)
+        if (!isOwnerOrAdmin(req, intakeLog.userId)) {
+            return res.status(403).json({ error: 'You can only access your own data' });
         }
 
         // Delete intake log

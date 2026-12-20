@@ -3,13 +3,18 @@ const { UserCondition, User, Condition } = require('../database/setup');
 
 const validateId = require('../middleware/validateId');
 const requireBody = require('../middleware/requireBody');
+const { isOwnerOrAdmin } = require('../middleware/auth');
 
 const router = express.Router();
 
 // GET /api/user-conditions - Get all user conditions
 router.get('/', async (req, res, next) => {
     try {
+        // Admins see everything, users only see their own
+        const where = req.user.role === 'admin' ? {} : { userId: req.user.id };
+
         const userConditions = await UserCondition.findAll({
+            where: where,
             order: [['id', 'ASC']],
             include: [User, Condition]
         });
@@ -36,6 +41,11 @@ router.get('/:id', validateId, async (req, res, next) => {
             return res.status(404).json({ error: 'User condition not found' });
         }
 
+        // Users can only access their own data (admins can access everything)
+        if (!isOwnerOrAdmin(req, userCondition.userId)) {
+            return res.status(403).json({ error: 'You can only access your own data' });
+        }
+
         res.json(userCondition);
 
     } catch (error) {
@@ -53,6 +63,11 @@ router.post('/', requireBody, async (req, res, next) => {
             return res.status(400).json({
                 error: 'userId and conditionId are required'
             });
+        }
+
+        // Users can only add records for themselves (admins can add for anyone)
+        if (!isOwnerOrAdmin(req, userId)) {
+            return res.status(403).json({ error: 'You can only access your own data' });
         }
 
         // Make sure the user exists
@@ -101,8 +116,17 @@ router.put('/:id', validateId, requireBody, async (req, res, next) => {
             return res.status(404).json({ error: 'User condition not found' });
         }
 
+        // Users can only access their own data (admins can access everything)
+        if (!isOwnerOrAdmin(req, userCondition.userId)) {
+            return res.status(403).json({ error: 'You can only access your own data' });
+        }
+
         // Make sure the user exists if it is being changed
         if (userId !== undefined) {
+            if (!isOwnerOrAdmin(req, userId)) {
+                return res.status(403).json({ error: 'You can only access your own data' });
+            }
+
             const user = await User.findByPk(userId);
             if (!user) {
                 return res.status(400).json({ error: `No user found with userId ${userId}` });
@@ -141,6 +165,11 @@ router.delete('/:id', validateId, async (req, res, next) => {
 
         if (!userCondition) {
             return res.status(404).json({ error: 'User condition not found' });
+        }
+
+        // Users can only access their own data (admins can access everything)
+        if (!isOwnerOrAdmin(req, userCondition.userId)) {
+            return res.status(403).json({ error: 'You can only access your own data' });
         }
 
         // Delete user condition

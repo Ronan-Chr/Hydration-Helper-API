@@ -3,11 +3,12 @@ const { User, Goal, IntakeLog, Condition } = require('../database/setup');
 
 const validateId = require('../middleware/validateId');
 const requireBody = require('../middleware/requireBody');
+const { requireRole, isOwnerOrAdmin } = require('../middleware/auth');
 
 const router = express.Router();
 
-// GET /api/users - Get all users
-router.get('/', async (req, res, next) => {
+// GET /api/users - Get all users (admin only)
+router.get('/', requireRole('admin'), async (req, res, next) => {
     try {
         const users = await User.findAll({
             order: [['id', 'ASC']]
@@ -35,6 +36,11 @@ router.get('/:id', validateId, async (req, res, next) => {
             return res.status(404).json({ error: 'User not found' });
         }
 
+        // Users can only access their own data (admins can access everything)
+        if (!isOwnerOrAdmin(req, user.id)) {
+            return res.status(403).json({ error: 'You can only access your own data' });
+        }
+
         res.json(user);
 
     } catch (error) {
@@ -42,10 +48,10 @@ router.get('/:id', validateId, async (req, res, next) => {
     }
 });
 
-// POST /api/users - Create new user
-router.post('/', requireBody, async (req, res, next) => {
+// POST /api/users - Create new user (admin only, can set the role)
+router.post('/', requireRole('admin'), requireBody, async (req, res, next) => {
     try {
-        const { username, email, password, weightKg, age, activityLevel, climate } = req.body;
+        const { username, email, password, weightKg, age, activityLevel, climate, role } = req.body;
 
         // Validate input
         if (username === undefined || email === undefined || weightKg === undefined || age === undefined) {
@@ -62,7 +68,8 @@ router.post('/', requireBody, async (req, res, next) => {
             weightKg,
             age,
             activityLevel,
-            climate
+            climate,
+            role
         });
 
         res.status(201).json({
@@ -78,13 +85,18 @@ router.post('/', requireBody, async (req, res, next) => {
 // PUT /api/users/:id - Update user
 router.put('/:id', validateId, requireBody, async (req, res, next) => {
     try {
-        const { username, email, weightKg, age, activityLevel, climate } = req.body;
+        const { username, email, password, weightKg, age, activityLevel, climate, role } = req.body;
 
         // Find user
         const user = await User.findByPk(req.params.id);
 
         if (!user) {
             return res.status(404).json({ error: 'User not found' });
+        }
+
+        // Users can only access their own data (admins can access everything)
+        if (!isOwnerOrAdmin(req, user.id)) {
+            return res.status(403).json({ error: 'You can only access your own data' });
         }
 
         // Update user
@@ -94,7 +106,10 @@ router.put('/:id', validateId, requireBody, async (req, res, next) => {
             weightKg: weightKg !== undefined ? weightKg : user.weightKg,
             age: age !== undefined ? age : user.age,
             activityLevel: activityLevel !== undefined ? activityLevel : user.activityLevel,
-            climate: climate !== undefined ? climate : user.climate
+            climate: climate !== undefined ? climate : user.climate,
+            password: password !== undefined ? password : user.password,
+            // Only an admin can change someone's role
+            role: role !== undefined && req.user.role === 'admin' ? role : user.role
         });
 
         res.json({
@@ -115,6 +130,11 @@ router.delete('/:id', validateId, async (req, res, next) => {
 
         if (!user) {
             return res.status(404).json({ error: 'User not found' });
+        }
+
+        // Users can only access their own data (admins can access everything)
+        if (!isOwnerOrAdmin(req, user.id)) {
+            return res.status(403).json({ error: 'You can only access your own data' });
         }
 
         // Delete user
