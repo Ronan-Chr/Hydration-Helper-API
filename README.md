@@ -6,7 +6,7 @@ Built with Node.js, Express, Sequelize, and SQLite. Sample data is fictional (Cl
 - **Live API:** https://hydration-helper-api.onrender.com
 - **GitHub repository:** https://github.com/Ronan-Chr/Hydration-Helper-API
 - **Postman collection (import into Postman):** [`postman_collection.json`](postman_collection.json) ([raw file](https://raw.githubusercontent.com/Ronan-Chr/Hydration-Helper-API/main/postman_collection.json))
-- **Postman documentation:** https://www.postman.com/ronan-chr-6730169/hydration-helper-api/collection/famcfph/hydration-helper-api
+- **Postman documentation:** https://www.postman.com/ronan-chr-6730169/hydration-helper-api/collection/kkgww16/hydration-helper-api-final
 
 ## Features
 
