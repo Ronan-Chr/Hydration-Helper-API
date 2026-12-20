@@ -1,0 +1,2783 @@
+{
+  "info": {
+    "name": "Hydration Helper API (Final)",
+    "description": "Set baseUrl and password, then run the two login requests first. See each request for who can use it.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login as user",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Public. Saves the user token.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"maya.patel@example.com\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Logged in successfully\",\n  \"user\": {\n    \"id\": 1,\n    \"username\": \"maya_patel\",\n    \"email\": \"maya.patel@example.com\",\n    \"weightKg\": 62.5,\n    \"age\": 28,\n    \"activityLevel\": \"active\",\n    \"climate\": \"temperate\",\n    \"role\": \"user\",\n    \"createdAt\": \"2026-12-20T21:26:11.226Z\",\n    \"updatedAt\": \"2026-12-20T21:26:11.226Z\"\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.token) pm.collectionVariables.set('userToken', body.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as admin",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Public. Saves the admin token.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Logged in successfully\",\n  \"user\": {\n    \"id\": 6,\n    \"username\": \"admin\",\n    \"email\": \"admin@example.com\",\n    \"weightKg\": 75,\n    \"age\": 35,\n    \"activityLevel\": \"moderate\",\n    \"climate\": \"temperate\",\n    \"role\": \"admin\",\n    \"createdAt\": \"2026-12-20T21:26:11.227Z\",\n    \"updatedAt\": \"2026-12-20T21:26:11.227Z\"\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.token) pm.collectionVariables.set('adminToken', body.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Public. Always creates a regular user.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"liam_nguyen\",\n  \"email\": \"liam.nguyen@example.com\",\n  \"password\": \"password123\",\n  \"weightKg\": 77.3,\n  \"age\": 22,\n  \"activityLevel\": \"active\",\n  \"climate\": \"hot\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/register"
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"User registered successfully\",\n  \"user\": {\n    \"id\": 7,\n    \"username\": \"liam_nguyen\",\n    \"email\": \"liam.nguyen@example.com\",\n    \"weightKg\": 77.3,\n    \"age\": 22,\n    \"activityLevel\": \"active\",\n    \"climate\": \"hot\",\n    \"role\": \"user\",\n    \"updatedAt\": \"2026-12-20T21:26:12.772Z\",\n    \"createdAt\": \"2026-12-20T21:26:12.772Z\"\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Who am I",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Any logged in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/me"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"username\": \"maya_patel\",\n  \"email\": \"maya.patel@example.com\",\n  \"weightKg\": 62.5,\n  \"age\": 28,\n  \"activityLevel\": \"active\",\n  \"climate\": \"temperate\",\n  \"role\": \"user\",\n  \"createdAt\": \"2026-12-20T21:26:11.226Z\",\n  \"updatedAt\": \"2026-12-20T21:26:11.226Z\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Admin only.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Users retrieved successfully\",\n  \"users\": [\n    {\n      \"id\": 1,\n      \"username\": \"maya_patel\",\n      \"email\": \"maya.patel@example.com\",\n      \"weightKg\": 62.5,\n      \"age\": 28,\n      \"activityLevel\": \"active\",\n      \"climate\": \"temperate\",\n      \"role\": \"user\",\n      \"createdAt\": \"2026-12-20T21:26:11.226Z\",\n      \"updatedAt\": \"2026-12-20T21:26:11.226Z\"\n    },\n    {\n      \"id\": 2,\n      \"username\": \"jordan_lee\",\n      \"email\": \"jordan.lee@example.com\",\n      \"weightKg\": 84,\n      \"age\": 34,\n      \"activityLevel\": \"very_active\",\n      \"climate\": \"hot\",\n      \"role\": \"user\",\n      \"createdAt\": \"2026-12-20T21:26:11.227Z\",\n      \"updatedAt\": \"2026-12-20T21:26:11.227Z\"\n    }\n  ],\n  \"total\": 7\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get one of users",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/users/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "1"
+              ]
+            },
+            "description": "Any logged in user (only their own data unless admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/1"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"username\": \"maya_patel\",\n  \"email\": \"maya.patel@example.com\",\n  \"weightKg\": 62.5,\n  \"age\": 28,\n  \"activityLevel\": \"active\",\n  \"climate\": \"temperate\",\n  \"role\": \"user\",\n  \"createdAt\": \"2026-12-20T21:26:11.226Z\",\n  \"updatedAt\": \"2026-12-20T21:26:11.226Z\",\n  \"Goal\": {\n    \"id\": 1,\n    \"dailyGoalMl\": 2700,\n    \"reminderIntervalMinutes\": 60,\n    \"createdAt\": \"2026-12-20T21:26:11.675Z\",\n    \"updatedAt\": \"2026-12-20T21:26:11.675Z\",\n    \"userId\": 1\n  },\n  \"IntakeLogs\": [\n    {\n      \"id\": 1,\n      \"amountMl\": 500,\n      \"loggedAt\": \"2026-12-12T08:15:00.000Z\",\n      \"createdAt\": \"2026-12-20T21:26:11.690Z\",\n      \"updatedAt\": \"2026-12-20T21:26:11.690Z\",\n      \"userId\": 1\n    },\n    {\n      \"id\": 2,\n      \"amountMl\": 250,\n      \"loggedAt\": \"2026-12-12T10:30:00.000Z\",\n      \"createdAt\": \"2026-12-20T21:26:11.690Z\",\n      \"updatedAt\": \"2026-12-20T21:26:11.690Z\",\n      \"userId\": 1\n    }\n  ],\n  \"Conditions\": [\n    {\n      \"id\": 1,\n      \"name\": \"Pregnancy\",\n      \"adjustmentType\": \"flat\",\n      \"adjustmentValue\": 300,\n      \"sourceUrl\": \"https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/water/art-20044256\",\n      \"requiresDoctor\": false,\n      \"createdAt\": \"2026-12-20T21:26:11.647Z\",\n      \"updatedAt\": \"2026-12-20T21:26:11.647Z\",\n      \"UserCondition\": {\n        \"id\": 1,\n        \"createdAt\": \"2026-12-20T21:26:11.660Z\",\n        \"updatedAt\": \"2026-12-20T21:26:11.660Z\",\n        \"userId\": 1,\n        \"conditionId\": 1\n      }\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create in users",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Admin only.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"new_person\",\n  \"email\": \"new.person@example.com\",\n  \"password\": \"password123\",\n  \"weightKg\": 70,\n  \"age\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users"
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"User created successfully\",\n  \"user\": {\n    \"activityLevel\": \"moderate\",\n    \"climate\": \"temperate\",\n    \"role\": \"user\",\n    \"id\": 8,\n    \"username\": \"new_person\",\n    \"email\": \"new.person@example.com\",\n    \"weightKg\": 70,\n    \"age\": 30,\n    \"updatedAt\": \"2026-12-20T21:26:12.875Z\",\n    \"createdAt\": \"2026-12-20T21:26:12.875Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update in users",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/users/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "1"
+              ]
+            },
+            "description": "Any logged in user (only their own data unless admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"climate\": \"hot\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/1"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"User updated successfully\",\n  \"user\": {\n    \"id\": 1,\n    \"username\": \"maya_patel\",\n    \"email\": \"maya.patel@example.com\",\n    \"weightKg\": 62.5,\n    \"age\": 28,\n    \"activityLevel\": \"active\",\n    \"climate\": \"hot\",\n    \"role\": \"user\",\n    \"createdAt\": \"2026-12-20T21:26:11.226Z\",\n    \"updatedAt\": \"2026-12-20T21:26:12.951Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete from users",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/users/8",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "8"
+              ]
+            },
+            "description": "Any logged in user (only their own data unless admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/8"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"User deleted successfully\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Conditions",
+      "item": [
+        {
+          "name": "List conditions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/conditions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "conditions"
+              ]
+            },
+            "description": "Any logged in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/conditions"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Conditions retrieved successfully\",\n  \"conditions\": [\n    {\n      \"id\": 1,\n      \"name\": \"Pregnancy\",\n      \"adjustmentType\": \"flat\",\n      \"adjustmentValue\": 300,\n      \"sourceUrl\": \"https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/water/art-20044256\",\n      \"requiresDoctor\": false,\n      \"createdAt\": \"2026-12-20T21:26:11.647Z\",\n      \"updatedAt\": \"2026-12-20T21:26:11.647Z\"\n    },\n    {\n      \"id\": 2,\n      \"name\": \"Breastfeeding\",\n      \"adjustmentType\": \"flat\",\n      \"adjustmentValue\": 700,\n      \"sourceUrl\": \"https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/water/art-20044256\",\n      \"requiresDoctor\": false,\n      \"createdAt\": \"2026-12-20T21:26:11.647Z\",\n      \"updatedAt\": \"2026-12-20T21:26:11.647Z\"\n    }\n  ],\n  \"total\": 6\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get one of conditions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/conditions/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "conditions",
+                "1"
+              ]
+            },
+            "description": "Any logged in user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/conditions/1"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"name\": \"Pregnancy\",\n  \"adjustmentType\": \"flat\",\n  \"adjustmentValue\": 300,\n  \"sourceUrl\": \"https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/water/art-20044256\",\n  \"requiresDoctor\": false,\n  \"createdAt\": \"2026-12-20T21:26:11.647Z\",\n  \"updatedAt\": \"2026-12-20T21:26:11.647Z\",\n  \"Users\": [\n    {\n      \"id\": 1,\n      \"username\": \"maya_patel\",\n      \"email\": \"maya.patel@example.com\",\n      \"weightKg\": 62.5,\n      \"age\": 28,\n      \"activityLevel\": \"active\",\n      \"climate\": \"hot\",\n      \"password\": \"$2b$10$FeVucu6AqgBR1eaYyA4KHewujlnin.tMcMEIp.kOYMAvFpp3zlK12\",\n      \"role\": \"user\",\n      \"tokenVersion\": 0,\n      \"createdAt\": \"2026-12-20T21:26:11.226Z\",\n      \"updatedAt\": \"2026-12-20T21:26:12.951Z\",\n      \"UserCondition\": {\n        \"id\": 1,\n        \"createdAt\": \"2026-12-20T21:26:11.660Z\",\n        \"updatedAt\": \"2026-12-20T21:26:11.660Z\",\n        \"userId\": 1,\n        \"conditionId\": 1\n      }\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create in conditions",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/conditions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "conditions"
+              ]
+            },
+            "description": "Admin only.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hot Yoga\",\n  \"adjustmentType\": \"flat\",\n  \"adjustmentValue\": 500,\n  \"sourceUrl\": \"https://example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/conditions"
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Condition created successfully\",\n  \"condition\": {\n    \"requiresDoctor\": false,\n    \"id\": 7,\n    \"name\": \"Hot Yoga\",\n    \"adjustmentType\": \"flat\",\n    \"adjustmentValue\": 500,\n    \"sourceUrl\": \"https://example.com\",\n    \"updatedAt\": \"2026-12-20T21:26:12.995Z\",\n    \"createdAt\": \"2026-12-20T21:26:12.995Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update in conditions",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/conditions/7",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "conditions",
+                "7"
+              ]
+            },
+            "description": "Admin only.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"adjustmentValue\": 600\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/conditions/7"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Condition updated successfully\",\n  \"condition\": {\n    \"id\": 7,\n    \"name\": \"Hot Yoga\",\n    \"adjustmentType\": \"flat\",\n    \"adjustmentValue\": 600,\n    \"sourceUrl\": \"https://example.com\",\n    \"requiresDoctor\": false,\n    \"createdAt\": \"2026-12-20T21:26:12.995Z\",\n    \"updatedAt\": \"2026-12-20T21:26:13.013Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete from conditions",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/conditions/7",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "conditions",
+                "7"
+              ]
+            },
+            "description": "Admin only.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/conditions/7"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Condition deleted successfully\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "User Conditions",
+      "item": [
+        {
+          "name": "List user-conditions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/user-conditions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user-conditions"
+              ]
+            },
+            "description": "Any logged in user (only their own data unless admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/user-conditions"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"User conditions retrieved successfully\",\n  \"userConditions\": [\n    {\n      \"id\": 1,\n      \"createdAt\": \"2026-12-20T21:26:11.660Z\",\n      \"updatedAt\": \"2026-12-20T21:26:11.660Z\",\n      \"userId\": 1,\n      \"conditionId\": 1,\n      \"User\": {\n        \"id\": 1,\n        \"username\": \"maya_patel\",\n        \"email\": \"maya.patel@example.com\",\n        \"weightKg\": 62.5,\n        \"age\": 28,\n        \"activityLevel\": \"active\",\n        \"climate\": \"hot\",\n        \"password\": \"$2b$10$FeVucu6AqgBR1eaYyA4KHewujlnin.tMcMEIp.kOYMAvFpp3zlK12\",\n        \"role\": \"user\",\n        \"tokenVersion\": 0,\n        \"createdAt\": \"2026-12-20T21:26:11.226Z\",\n        \"updatedAt\": \"2026-12-20T21:26:12.951Z\"\n      },\n      \"Condition\": {\n        \"id\": 1,\n        \"name\": \"Pregnancy\",\n        \"adjustmentType\": \"flat\",\n        \"adjustmentValue\": 300,\n        \"sourceUrl\": \"https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/water/art-20044256\",\n        \"requiresDoctor\": false,\n        \"createdAt\": \"2026-12-20T21:26:11.647Z\",\n        \"updatedAt\": \"2026-12-20T21:26:11.647Z\"\n      }\n    }\n  ],\n  \"total\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get one of user-conditions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/user-conditions/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user-conditions",
+                "1"
+              ]
+            },
+            "description": "Any logged in user (only their own data unless admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/user-conditions/1"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"createdAt\": \"2026-12-20T21:26:11.660Z\",\n  \"updatedAt\": \"2026-12-20T21:26:11.660Z\",\n  \"userId\": 1,\n  \"conditionId\": 1,\n  \"User\": {\n    \"id\": 1,\n    \"username\": \"maya_patel\",\n    \"email\": \"maya.patel@example.com\",\n    \"weightKg\": 62.5,\n    \"age\": 28,\n    \"activityLevel\": \"active\",\n    \"climate\": \"hot\",\n    \"password\": \"$2b$10$FeVucu6AqgBR1eaYyA4KHewujlnin.tMcMEIp.kOYMAvFpp3zlK12\",\n    \"role\": \"user\",\n    \"tokenVersion\": 0,\n    \"createdAt\": \"2026-12-20T21:26:11.226Z\",\n    \"updatedAt\": \"2026-12-20T21:26:12.951Z\"\n  },\n  \"Condition\": {\n    \"id\": 1,\n    \"name\": \"Pregnancy\",\n    \"adjustmentType\": \"flat\",\n    \"adjustmentValue\": 300,\n    \"sourceUrl\": \"https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/water/art-20044256\",\n    \"requiresDoctor\": false,\n    \"createdAt\": \"2026-12-20T21:26:11.647Z\",\n    \"updatedAt\": \"2026-12-20T21:26:11.647Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create in user-conditions",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/user-conditions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user-conditions"
+              ]
+            },
+            "description": "Any logged in user (only their own data unless admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"conditionId\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/user-conditions"
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"User condition created successfully\",\n  \"userCondition\": {\n    \"id\": 7,\n    \"userId\": 1,\n    \"conditionId\": 3,\n    \"updatedAt\": \"2026-12-20T21:26:13.058Z\",\n    \"createdAt\": \"2026-12-20T21:26:13.058Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update in user-conditions",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/user-conditions/7",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user-conditions",
+                "7"
+              ]
+            },
+            "description": "Any logged in user (only their own data unless admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"conditionId\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/user-conditions/7"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"User condition updated successfully\",\n  \"userCondition\": {\n    \"id\": 7,\n    \"createdAt\": \"2026-12-20T21:26:13.058Z\",\n    \"updatedAt\": \"2026-12-20T21:26:13.074Z\",\n    \"userId\": 1,\n    \"conditionId\": 4\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete from user-conditions",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/user-conditions/7",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user-conditions",
+                "7"
+              ]
+            },
+            "description": "Any logged in user (only their own data unless admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/user-conditions/7"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"User condition deleted successfully\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Intake Logs",
+      "item": [
+        {
+          "name": "List intake-logs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/intake-logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "intake-logs"
+              ]
+            },
+            "description": "Any logged in user (only their own data unless admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/intake-logs"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Intake logs retrieved successfully\",\n  \"intakeLogs\": [\n    {\n      \"id\": 1,\n      \"amountMl\": 500,\n      \"loggedAt\": \"2026-12-12T08:15:00.000Z\",\n      \"createdAt\": \"2026-12-20T21:26:11.690Z\",\n      \"updatedAt\": \"2026-12-20T21:26:11.690Z\",\n      \"userId\": 1\n    },\n    {\n      \"id\": 2,\n      \"amountMl\": 250,\n      \"loggedAt\": \"2026-12-12T10:30:00.000Z\",\n      \"createdAt\": \"2026-12-20T21:26:11.690Z\",\n      \"updatedAt\": \"2026-12-20T21:26:11.690Z\",\n      \"userId\": 1\n    }\n  ],\n  \"total\": 5\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get one of intake-logs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/intake-logs/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "intake-logs",
+                "1"
+              ]
+            },
+            "description": "Any logged in user (only their own data unless admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/intake-logs/1"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"amountMl\": 500,\n  \"loggedAt\": \"2026-12-12T08:15:00.000Z\",\n  \"createdAt\": \"2026-12-20T21:26:11.690Z\",\n  \"updatedAt\": \"2026-12-20T21:26:11.690Z\",\n  \"userId\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create in intake-logs",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/intake-logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "intake-logs"
+              ]
+            },
+            "description": "Any logged in user (only their own data unless admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amountMl\": 500,\n  \"userId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/intake-logs"
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Intake log created successfully\",\n  \"intakeLog\": {\n    \"loggedAt\": \"2026-12-20T21:26:13.113Z\",\n    \"id\": 21,\n    \"amountMl\": 500,\n    \"userId\": 1,\n    \"updatedAt\": \"2026-12-20T21:26:13.113Z\",\n    \"createdAt\": \"2026-12-20T21:26:13.113Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update in intake-logs",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/intake-logs/21",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "intake-logs",
+                "21"
+              ]
+            },
+            "description": "Any logged in user (only their own data unless admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amountMl\": 750\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/intake-logs/21"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Intake log updated successfully\",\n  \"intakeLog\": {\n    \"id\": 21,\n    \"amountMl\": 750,\n    \"loggedAt\": \"2026-12-20T21:26:13.113Z\",\n    \"createdAt\": \"2026-12-20T21:26:13.113Z\",\n    \"updatedAt\": \"2026-12-20T21:26:13.132Z\",\n    \"userId\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete from intake-logs",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/intake-logs/21",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "intake-logs",
+                "21"
+              ]
+            },
+            "description": "Any logged in user (only their own data unless admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/intake-logs/21"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Intake log deleted successfully\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Goals",
+      "item": [
+        {
+          "name": "List goals",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/goals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "goals"
+              ]
+            },
+            "description": "Any logged in user (only their own data unless admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/goals"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Goals retrieved successfully\",\n  \"goals\": [\n    {\n      \"id\": 1,\n      \"dailyGoalMl\": 2700,\n      \"reminderIntervalMinutes\": 60,\n      \"createdAt\": \"2026-12-20T21:26:11.675Z\",\n      \"updatedAt\": \"2026-12-20T21:26:11.675Z\",\n      \"userId\": 1\n    }\n  ],\n  \"total\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get one of goals",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/goals/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "goals",
+                "1"
+              ]
+            },
+            "description": "Any logged in user (only their own data unless admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/goals/1"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"dailyGoalMl\": 2700,\n  \"reminderIntervalMinutes\": 60,\n  \"createdAt\": \"2026-12-20T21:26:11.675Z\",\n  \"updatedAt\": \"2026-12-20T21:26:11.675Z\",\n  \"userId\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create in goals",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/goals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "goals"
+              ]
+            },
+            "description": "Any logged in user (only their own data unless admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dailyGoalMl\": 2500,\n  \"userId\": 6\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/goals"
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Goal created successfully\",\n  \"goal\": {\n    \"reminderIntervalMinutes\": 60,\n    \"id\": 6,\n    \"dailyGoalMl\": 2500,\n    \"userId\": 6,\n    \"updatedAt\": \"2026-12-20T21:26:13.172Z\",\n    \"createdAt\": \"2026-12-20T21:26:13.172Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update in goals",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/goals/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "goals",
+                "1"
+              ]
+            },
+            "description": "Any logged in user (only their own data unless admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reminderIntervalMinutes\": 45\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/goals/1"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Goal updated successfully\",\n  \"goal\": {\n    \"id\": 1,\n    \"dailyGoalMl\": 2700,\n    \"reminderIntervalMinutes\": 45,\n    \"createdAt\": \"2026-12-20T21:26:11.675Z\",\n    \"updatedAt\": \"2026-12-20T21:26:13.187Z\",\n    \"userId\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete from goals",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/goals/6",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "goals",
+                "6"
+              ]
+            },
+            "description": "Any logged in user (only their own data unless admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/goals/6"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Goal deleted successfully\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Search and reports",
+      "item": [
+        {
+          "name": "Search and filter users",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/users?search=maya&activityLevel=active&page=1&limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "maya"
+                },
+                {
+                  "key": "activityLevel",
+                  "value": "active"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "Admin only. search, activityLevel, climate, page, limit.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users?search=maya&activityLevel=active&page=1&limit=5"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Users retrieved successfully\",\n  \"users\": [\n    {\n      \"id\": 1,\n      \"username\": \"maya_patel\",\n      \"email\": \"maya.patel@example.com\",\n      \"weightKg\": 62.5,\n      \"age\": 28,\n      \"activityLevel\": \"active\",\n      \"climate\": \"hot\",\n      \"role\": \"user\",\n      \"createdAt\": \"2026-12-20T21:26:11.226Z\",\n      \"updatedAt\": \"2026-12-20T21:26:12.951Z\"\n    }\n  ],\n  \"total\": 1,\n  \"page\": 1,\n  \"limit\": 5\n}"
+            }
+          ]
+        },
+        {
+          "name": "Filter conditions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/conditions?adjustmentType=flat&requiresDoctor=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "conditions"
+              ],
+              "query": [
+                {
+                  "key": "adjustmentType",
+                  "value": "flat"
+                },
+                {
+                  "key": "requiresDoctor",
+                  "value": "false"
+                }
+              ]
+            },
+            "description": "search, adjustmentType, requiresDoctor, page, limit.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/conditions?adjustmentType=flat&requiresDoctor=false"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Conditions retrieved successfully\",\n  \"conditions\": [\n    {\n      \"id\": 1,\n      \"name\": \"Pregnancy\",\n      \"adjustmentType\": \"flat\",\n      \"adjustmentValue\": 300,\n      \"sourceUrl\": \"https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/water/art-20044256\",\n      \"requiresDoctor\": false,\n      \"createdAt\": \"2026-12-20T21:26:11.647Z\",\n      \"updatedAt\": \"2026-12-20T21:26:11.647Z\"\n    },\n    {\n      \"id\": 2,\n      \"name\": \"Breastfeeding\",\n      \"adjustmentType\": \"flat\",\n      \"adjustmentValue\": 700,\n      \"sourceUrl\": \"https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/water/art-20044256\",\n      \"requiresDoctor\": false,\n      \"createdAt\": \"2026-12-20T21:26:11.647Z\",\n      \"updatedAt\": \"2026-12-20T21:26:11.647Z\"\n    }\n  ],\n  \"total\": 2\n}"
+            }
+          ]
+        },
+        {
+          "name": "Intake logs for a day",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/intake-logs?date={{today}}&page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "intake-logs"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "{{today}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "date (YYYY-MM-DD), userId (admin), page, limit.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/intake-logs?date={{today}}&page=1&limit=10"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Intake logs retrieved successfully\",\n  \"intakeLogs\": [\n    {\n      \"id\": 22,\n      \"amountMl\": 500,\n      \"loggedAt\": \"2026-12-20T21:26:13.217Z\",\n      \"createdAt\": \"2026-12-20T21:26:13.217Z\",\n      \"updatedAt\": \"2026-12-20T21:26:13.217Z\",\n      \"userId\": 1\n    }\n  ],\n  \"total\": 1,\n  \"page\": 1,\n  \"limit\": 10\n}"
+            }
+          ]
+        },
+        {
+          "name": "Daily progress",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/users/1/progress?date={{today}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "1",
+                "progress"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "{{today}}"
+                }
+              ]
+            },
+            "description": "Water logged on a day compared to the goal. date defaults to today.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/1/progress?date={{today}}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Progress retrieved successfully\",\n  \"userId\": 1,\n  \"date\": \"2026-12-20\",\n  \"dailyGoalMl\": 2700,\n  \"totalMl\": 500,\n  \"remainingMl\": 2200,\n  \"percentComplete\": 19,\n  \"goalReached\": false\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Permissions and errors",
+      "item": [
+        {
+          "name": "User lists own logs (200)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/intake-logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "intake-logs"
+              ]
+            },
+            "description": "Only the logged in user's logs come back.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/intake-logs"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Intake logs retrieved successfully\",\n  \"intakeLogs\": [\n    {\n      \"id\": 1,\n      \"amountMl\": 500,\n      \"loggedAt\": \"2026-12-12T08:15:00.000Z\",\n      \"createdAt\": \"2026-12-20T21:26:11.690Z\",\n      \"updatedAt\": \"2026-12-20T21:26:11.690Z\",\n      \"userId\": 1\n    },\n    {\n      \"id\": 2,\n      \"amountMl\": 250,\n      \"loggedAt\": \"2026-12-12T10:30:00.000Z\",\n      \"createdAt\": \"2026-12-20T21:26:11.690Z\",\n      \"updatedAt\": \"2026-12-20T21:26:11.690Z\",\n      \"userId\": 1\n    }\n  ],\n  \"total\": 6\n}"
+            }
+          ]
+        },
+        {
+          "name": "User cannot list users (403)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "403 You do not have permission to do that",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users"
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": \"You do not have permission to do that\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "User cannot create a condition (403)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/conditions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "conditions"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hot Yoga\",\n  \"adjustmentType\": \"flat\",\n  \"adjustmentValue\": 500,\n  \"sourceUrl\": \"https://example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "403 You do not have permission to do that",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/conditions"
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": \"You do not have permission to do that\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "User cannot see another user (403)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/users/2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "2"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "403 You can only access your own data",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/2"
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": \"You can only access your own data\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "User cannot log water for another user (403)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/intake-logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "intake-logs"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amountMl\": 500,\n  \"userId\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "403 You can only access your own data",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/intake-logs"
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": \"You can only access your own data\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Wrong password (401)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Public.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"maya.patel@example.com\",\n  \"password\": \"wrongpassword\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "401 Wrong email or password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": \"Wrong email or password\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "No token (401)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/goals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "goals"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "401 Please log in first",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/goals"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": \"Please log in first\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Invalid value (400)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/intake-logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "intake-logs"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amountMl\": 9000,\n  \"userId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "400 Validation failed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/intake-logs"
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": \"Validation failed\",\n  \"messages\": [\n    \"amountMl cannot be more than 5000\"\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Not found (404)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/goals/999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "goals",
+                "999"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "404 Goal not found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/goals/999"
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": \"Goal not found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Logout (200)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Invalidates all of this user's tokens. Run \"Login as user\" again afterwards.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/logout"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Logged out successfully\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "password",
+      "value": "password123"
+    },
+    {
+      "key": "today",
+      "value": "2026-12-20"
+    },
+    {
+      "key": "userToken",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    }
+  ]
+}
