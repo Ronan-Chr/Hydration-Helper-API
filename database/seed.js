@@ -1,5 +1,9 @@
 const { db, User, Condition, UserCondition, IntakeLog, Goal } = require('./setup');
 
+// Password for the sample users. Locally it is password123.
+// On Render, set SEED_PASSWORD so the public admin account has a secret password.
+const SAMPLE_PASSWORD = process.env.SEED_PASSWORD || 'password123';
+
 async function seedDatabase() {
     try {
         // Force sync to reset database
@@ -7,13 +11,13 @@ async function seedDatabase() {
         console.log('Database reset successfully.');
 
         // Create sample users
-        // Sample password for every user: password123 (the User model hashes it)
+        // Every sample user gets the same password (the User model hashes it)
         // The last user is an admin
         const users = await User.bulkCreate([
             {
                 username: 'maya_patel',
                 email: 'maya.patel@example.com',
-                password: 'password123',
+                password: SAMPLE_PASSWORD,
                 weightKg: 62.5,
                 age: 28,
                 activityLevel: 'active',
@@ -22,7 +26,7 @@ async function seedDatabase() {
             {
                 username: 'jordan_lee',
                 email: 'jordan.lee@example.com',
-                password: 'password123',
+                password: SAMPLE_PASSWORD,
                 weightKg: 84.0,
                 age: 34,
                 activityLevel: 'very_active',
@@ -31,7 +35,7 @@ async function seedDatabase() {
             {
                 username: 'sofia_martinez',
                 email: 'sofia.martinez@example.com',
-                password: 'password123',
+                password: SAMPLE_PASSWORD,
                 weightKg: 58.2,
                 age: 31,
                 activityLevel: 'light',
@@ -40,7 +44,7 @@ async function seedDatabase() {
             {
                 username: 'ethan_brooks',
                 email: 'ethan.brooks@example.com',
-                password: 'password123',
+                password: SAMPLE_PASSWORD,
                 weightKg: 91.4,
                 age: 45,
                 activityLevel: 'moderate',
@@ -49,7 +53,7 @@ async function seedDatabase() {
             {
                 username: 'aisha_johnson',
                 email: 'aisha.johnson@example.com',
-                password: 'password123',
+                password: SAMPLE_PASSWORD,
                 weightKg: 70.1,
                 age: 67,
                 activityLevel: 'sedentary',
@@ -58,7 +62,7 @@ async function seedDatabase() {
             {
                 username: 'admin',
                 email: 'admin@example.com',
-                password: 'password123',
+                password: SAMPLE_PASSWORD,
                 role: 'admin',
                 weightKg: 75,
                 age: 35,

@@ -10,7 +10,8 @@
     "start": "node server.js",
     "test": "jest",
     "setup": "node database/setup.js",
-    "seed": "node database/seed.js"
+    "seed": "node database/seed.js",
+    "render-start": "npm run seed && npm start"
   },
   "repository": {
     "type": "git",

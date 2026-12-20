@@ -64,6 +64,12 @@ app.use(errorHandler);
 
 // Only start server when running directly, not when testing
 if (require.main === module) {
+    // Login tokens cannot be made without a secret, so stop early with a clear message
+    if (!process.env.JWT_SECRET) {
+        console.error('JWT_SECRET is not set. Add it to your .env file (or Render environment variables).');
+        process.exit(1);
+    }
+
     testConnection();
 
     app.listen(PORT, () => {
