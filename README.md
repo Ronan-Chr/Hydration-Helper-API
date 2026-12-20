@@ -1,342 +1,190 @@
-# Final Project Part 1: Hydration Helper API
+# Hydration Helper API
 
-A RESTful API for tracking daily water intake, hydration goals, and the health conditions that change how much water a person needs. Built with Node.js, Express.js, and Sequelize ORM using a SQLite database.
+A REST API for tracking daily water intake, hydration goals, and the health conditions that change how much water a person needs, with JWT login and role-based access.
+Built with Node.js, Express, Sequelize, and SQLite. Sample data is fictional (Claude and ChatGPT helped make it), and the condition values are not medical advice.
 
-## Postman API Documentation
-Public documentation: https://www.postman.com/ronan-chr-6730169/hydration-helper-api/collection/famcfph/hydration-helper-api
+**Live API:** https://hydration-helper-api.onrender.com
+**API documentation:** https://www.postman.com/ronan-chr-6730169/hydration-helper-api/collection/famcfph/hydration-helper-api (or import [`postman_collection.json`](postman_collection.json))
 
 ## Features
 
-- Full CRUD operations for users, conditions, user conditions, intake logs, and goals
-- One-to-one, one-to-many, and many-to-many relationships
-- Validation on every field with clear error messages
-- Request logging, ID validation, 404, and error handling middleware
-- Jest and Supertest tests that run against a separate test database
+- CRUD for users, conditions, user conditions, intake logs, and goals
+- Registration, login, logout, bcrypt password hashing, 7-day JWTs
+- Two roles (user and admin) with ownership checks
+- Search, filtering, and pagination on every list, plus a daily progress report
+- Validation, JSON error messages, request logging
+- 64 Jest and Supertest tests
 
-## Technologies
+## Local setup
 
-- Node.js and Express.js
-- Sequelize ORM with SQLite
-- dotenv for environment variables
-- Jest and Supertest for testing
-- Postman for manual testing and documentation
-- Claude and ChatGPT helped make sample data
+Requires Node.js 20 or later.
 
-## Setup Instructions
+```bash
+npm install
+cp .env.example .env     # then fill in JWT_SECRET
+npm run seed             # creates tables and sample data (erases existing data)
+npm start                # http://localhost:3000
+npm test                 # uses hydration_test.db
+```
 
-1. Clone the repository
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Create a `.env` file in the project folder:
-   ```
-   # Database Configuration
-   DB_NAME=hydration.db
-   DB_TEST_NAME=hydration_test.db
-   NODE_ENV=development
-
-   # Server Configuration
-   PORT=3000
-   ```
-
-4. Set up the database:
-   ```bash
-   npm run setup
-   ```
-
-5. Seed the database with sample data:
-   ```bash
-   npm run seed
-   ```
-
-6. Start the server:
-   ```bash
-   npm start
-   ```
-
-7. The API will be available at `http://localhost:3000`
-
-> Note: `npm run seed` resets every table before adding the sample data. Run it again any time you want to start fresh.
-
-## Scripts
-
-| Command | What it does |
+| Script | What it does |
 |---|---|
-| `npm run setup` | Creates the database tables |
-| `npm run seed` | Resets the tables and adds sample data |
-| `npm start` | Starts the server on `PORT` (default 3000) |
-| `npm test` | Runs the Jest and Supertest tests against `hydration_test.db` |
+| `npm run setup` | Recreates empty tables (erases data) |
+| `npm run seed` | Recreates tables and loads sample data (erases data) |
+| `npm start` | Starts the server on `PORT` |
+| `npm test` | Runs the Jest and Supertest tests against the test database |
+| `npm run render-start` | Seeds, then starts the server (used by Render) |
 
-## Database Schema
+## Environment variables
 
-| Model | Fields | Rules |
+| Name | Purpose |
+|---|---|
+| `JWT_SECRET` | Required. A long random string used to sign login tokens |
+| `SEED_PASSWORD` | Password for the sample accounts. Defaults to `password123` |
+| `DB_NAME` | SQLite file name. Defaults to `hydration.db` |
+| `DB_TEST_NAME` | SQLite file used by the tests. Defaults to `hydration_test.db` |
+| `NODE_ENV` | `development`, `test`, or `production` |
+| `PORT` | Defaults to 3000 |
+
+## Authentication
+
+Sample accounts (password is your `SEED_PASSWORD`, or `password123` if it is not set):
+
+| Email | Role |
+|---|---|
+| admin@example.com | admin |
+| maya.patel@example.com | user |
+| jordan.lee@example.com | user |
+
+On the live API the sample accounts use a private `SEED_PASSWORD`, which is included with my project submission.
+
+| Method | URL | Auth | Body | Success |
+|---|---|---|---|---|
+| POST | `/api/auth/register` | none | username, email, password (8 to 72), weightKg, age (optional activityLevel, climate) | 201 `{ message, user, token }` |
+| POST | `/api/auth/login` | none | email, password | 200 `{ message, user, token }` |
+| POST | `/api/auth/logout` | token | none | 200 `{ message }` |
+| GET | `/api/auth/me` | token | none | 200 user |
+
+Registration always creates a regular user. Sending `"role": "admin"` is ignored.
+Send the token on every other request: `Authorization: Bearer <token>`.
+Logout invalidates all of that user's tokens. Passwords are stored as bcrypt hashes and never returned.
+
+## Roles and permissions
+
+| Action | User | Admin |
 |---|---|---|
-| User | `username`, `email`, `weightKg`, `age`, `activityLevel`, `climate` | Username and email required and unique. Email must be valid. Weight 20 to 400 kg, age 1 to 120. Activity level is sedentary, light, moderate, active, or very_active. Climate is cold, temperate, hot, or humid. |
-| Condition | `name`, `adjustmentType`, `adjustmentValue`, `sourceUrl`, `requiresDoctor` | Name required and unique. Adjustment type is multiplier or flat. Source must be a valid URL. |
-| UserCondition | `userId`, `conditionId` | Both must exist. A user can only be linked to the same condition once. |
-| IntakeLog | `amountMl`, `loggedAt`, `userId` | Amount 1 to 5000 ml. Logged time defaults to now. User must exist. |
-| Goal | `dailyGoalMl`, `reminderIntervalMinutes`, `userId` | Daily goal 500 to 10000 ml. Reminder every 15 to 480 minutes (default 60). One goal per user. |
+| View users | own profile | all |
+| Create users or change a role | no | yes |
+| Update or delete a user | own account | any |
+| View conditions | all | all |
+| Create, update, or delete conditions | no | yes |
+| Goals, intake logs, and user conditions | own only | all |
+| Daily progress | own only | all |
 
-### Relationships
-- A user has one goal
-- A user has many intake logs
-- Users and conditions are many-to-many through UserConditions
-- Deleting a user deletes their goal, intake logs, and condition links
+Trying to reach another user's data returns 403 `You can only access your own data`. A role that is not allowed returns 403 `You do not have permission to do that`.
 
-## API Endpoints
+## Endpoints
 
-Every resource follows the same pattern. `GET` all returns a `message`, the list, and a `total`. `POST` returns `201` with the new record. `PUT` only updates the fields you send. `DELETE` returns a success message.
+Each of `users`, `conditions`, `user-conditions`, `intake-logs`, and `goals` supports:
 
-### Users — `/api/users`
-
-| Method | Endpoint | Required body | Success |
-|---|---|---|---|
-| GET | `/api/users` | — | `200` all users |
-| GET | `/api/users/:id` | — | `200` one user with their goal, intake logs, and conditions |
-| POST | `/api/users` | `username`, `email`, `weightKg`, `age` (optional `activityLevel`, `climate`) | `201` created user |
-| PUT | `/api/users/:id` | Any user field | `200` updated user |
-| DELETE | `/api/users/:id` | — | `200` deleted (also deletes their goal, logs, and condition links) |
-
-### Conditions — `/api/conditions`
-
-| Method | Endpoint | Required body | Success |
-|---|---|---|---|
-| GET | `/api/conditions` | — | `200` all conditions |
-| GET | `/api/conditions/:id` | — | `200` one condition with the users who have it |
-| POST | `/api/conditions` | `name`, `adjustmentType`, `adjustmentValue`, `sourceUrl` (optional `requiresDoctor`) | `201` created condition |
-| PUT | `/api/conditions/:id` | Any condition field | `200` updated condition |
-| DELETE | `/api/conditions/:id` | — | `200` deleted |
-
-### User Conditions — `/api/user-conditions`
-
-| Method | Endpoint | Required body | Success |
-|---|---|---|---|
-| GET | `/api/user-conditions` | — | `200` all links with their user and condition |
-| GET | `/api/user-conditions/:id` | — | `200` one link with its user and condition |
-| POST | `/api/user-conditions` | `userId`, `conditionId` | `201` created link |
-| PUT | `/api/user-conditions/:id` | `userId` and/or `conditionId` | `200` updated link |
-| DELETE | `/api/user-conditions/:id` | — | `200` deleted |
-
-### Intake Logs — `/api/intake-logs`
-
-| Method | Endpoint | Required body | Success |
-|---|---|---|---|
-| GET | `/api/intake-logs` | — | `200` all intake logs |
-| GET | `/api/intake-logs/:id` | — | `200` one intake log |
-| POST | `/api/intake-logs` | `amountMl`, `userId` (optional `loggedAt`) | `201` created intake log |
-| PUT | `/api/intake-logs/:id` | `amountMl` and/or `loggedAt` | `200` updated intake log |
-| DELETE | `/api/intake-logs/:id` | — | `200` deleted |
-
-### Goals — `/api/goals`
-
-| Method | Endpoint | Required body | Success |
-|---|---|---|---|
-| GET | `/api/goals` | — | `200` all goals |
-| GET | `/api/goals/:id` | — | `200` one goal |
-| POST | `/api/goals` | `dailyGoalMl`, `userId` (optional `reminderIntervalMinutes`) | `201` created goal |
-| PUT | `/api/goals/:id` | `dailyGoalMl` and/or `reminderIntervalMinutes` | `200` updated goal |
-| DELETE | `/api/goals/:id` | — | `200` deleted |
-
-## Example Requests
-
-### Create New User
-- **POST** `/api/users`
-- **Body:**
-  ```json
-  {
-    "username": "liam_nguyen",
-    "email": "liam.nguyen@example.com",
-    "weightKg": 77.3,
-    "age": 22,
-    "activityLevel": "active",
-    "climate": "hot"
-  }
-  ```
-- **Response (201):**
-  ```json
-  {
-    "message": "User created successfully",
-    "user": {
-      "id": 6,
-      "username": "liam_nguyen",
-      "email": "liam.nguyen@example.com",
-      "weightKg": 77.3,
-      "age": 22,
-      "activityLevel": "active",
-      "climate": "hot"
-    }
-  }
-  ```
-
-### Get All Users
-- **GET** `/api/users`
-- **Response (200):**
-  ```json
-  {
-    "message": "Users retrieved successfully",
-    "users": [ { "id": 1, "username": "maya_patel", "email": "maya.patel@example.com", "weightKg": 62.5, "age": 28, "activityLevel": "active", "climate": "temperate" } ],
-    "total": 5
-  }
-  ```
-
-### Create New Condition
-- **POST** `/api/conditions`
-- **Body:**
-  ```json
-  {
-    "name": "Pregnancy",
-    "adjustmentType": "flat",
-    "adjustmentValue": 300,
-    "sourceUrl": "https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/water/art-20044256",
-    "requiresDoctor": false
-  }
-  ```
-
-### Link a User to a Condition
-- **POST** `/api/user-conditions`
-- **Body:**
-  ```json
-  {
-    "userId": 1,
-    "conditionId": 2
-  }
-  ```
-
-### Log Water
-- **POST** `/api/intake-logs`
-- **Body:**
-  ```json
-  {
-    "amountMl": 500,
-    "userId": 1
-  }
-  ```
-
-### Create New Goal
-- **POST** `/api/goals`
-- **Body:**
-  ```json
-  {
-    "dailyGoalMl": 3000,
-    "reminderIntervalMinutes": 45,
-    "userId": 1
-  }
-  ```
-
-## Error Responses
-
-| Status | When | Example |
+| Method | URL | Success |
 |---|---|---|
-| 400 | Missing required fields | `{ "error": "amountMl and userId are required" }` |
-| 400 | A value breaks a model rule | `{ "error": "Validation failed", "messages": ["amountMl cannot be more than 5000"] }` |
-| 400 | The ID in the URL is not a positive whole number | `{ "error": "Invalid ID", "message": "ID must be a positive whole number" }` |
-| 400 | No request body or invalid JSON | `{ "error": "Request body is required", ... }` |
-| 400 | The userId or conditionId does not exist | `{ "error": "No user found with userId 99" }` |
-| 400 | The user already has a goal or that condition | `{ "error": "This user already has a goal" }` |
-| 404 | The record does not exist | `{ "error": "User not found" }` |
-| 404 | The endpoint does not exist | `{ "error": "Endpoint not found", ... }` |
-| 409 | Duplicate username, email, or user condition | `{ "error": "Duplicate value", "message": "email must be unique" }` |
-| 500 / 503 | Database or server problem | `{ "error": "Database unavailable", ... }` |
+| GET | `/api/{resource}?page=&limit=` | 200 list |
+| GET | `/api/{resource}/:id` | 200 record with related records |
+| POST | `/api/{resource}` | 201 created record |
+| PUT | `/api/{resource}/:id` | 200 updated record (only sent fields change) |
+| DELETE | `/api/{resource}/:id` | 200 success message |
 
-## Middleware
+Without `page` or `limit`, the whole list is returned. With them, `page` defaults to 1 and `limit` defaults to 10, maximum 100. List response:
 
-- `express.json()` parses JSON request bodies
-- `logger.js` logs the time, method, and URL of every request, plus the body for POST and PUT
-- `validateId.js` returns `400` when the `:id` in the URL is not a positive whole number
-- `requireBody.js` returns `400` when a POST or PUT has no body
-- `notFound.js` returns `404` for endpoints that do not exist
-- `errorHandler.js` turns validation, duplicate, foreign key, and database errors into JSON responses with the right status code
+```json
+{ "message": "Goals retrieved successfully", "goals": [], "total": 0, "page": 1, "limit": 10 }
+```
+
+Required body fields:
+
+| Resource | POST body |
+|---|---|
+| users (admin) | username, email, password, weightKg, age (optional activityLevel, climate, role) |
+| conditions (admin) | name, adjustmentType, adjustmentValue, sourceUrl (optional requiresDoctor) |
+| user-conditions | userId, conditionId |
+| intake-logs | amountMl, userId (optional loggedAt) |
+| goals | dailyGoalMl, userId (optional reminderIntervalMinutes) |
+
+### Filters and report
+
+| URL | Parameters |
+|---|---|
+| `GET /api/users` (admin) | `search` (username or email), `activityLevel`, `climate` |
+| `GET /api/conditions` | `search` (name), `adjustmentType`, `requiresDoctor` |
+| `GET /api/intake-logs` | `date` (YYYY-MM-DD), `userId` (admin) |
+| `GET /api/user-conditions` | `conditionId`, `userId` (admin) |
+| `GET /api/users/:id/progress` | `date` (YYYY-MM-DD, defaults to today) |
+
+Progress response:
+
+```json
+{ "message": "Progress retrieved successfully", "userId": 1, "date": "2026-12-20", "dailyGoalMl": 2700, "totalMl": 1500, "remainingMl": 1200, "percentComplete": 56, "goalReached": false }
+```
+
+## Data model
+
+| Resource | Fields and rules |
+|---|---|
+| User | username, email (required, unique, valid email); password (8 to 72, hashed); role (user or admin, default user); weightKg (20 to 400); age (1 to 120); activityLevel (sedentary, light, moderate, active, very_active); climate (cold, temperate, hot, humid) |
+| Condition | name (required, unique); adjustmentType (multiplier or flat); adjustmentValue; sourceUrl (valid URL); requiresDoctor (default false) |
+| UserCondition | userId, conditionId (both must exist; a user can have each condition once) |
+| IntakeLog | amountMl (1 to 5000); loggedAt (defaults to now); userId |
+| Goal | dailyGoalMl (500 to 10000); reminderIntervalMinutes (15 to 480, default 60); userId (one goal per user) |
+
+- A user has one goal and many intake logs.
+- Users and conditions are many-to-many through UserConditions.
+- Deleting a user deletes their goal, intake logs, and condition links.
+
+## Errors
+
+`{ "error": "message", "messages": ["..."] }` (`messages` appears for validation errors).
+
+| Status | Meaning |
+|---|---|
+| 400 | Invalid input, invalid ID, or invalid filter value |
+| 401 | Missing, invalid, expired, or logged out token, or wrong login |
+| 403 | Your role does not allow this, or the data belongs to another user |
+| 404 | Not found |
+| 409 | Username, email, or user condition already exists |
+| 500 / 503 | Server or database error |
 
 ## Testing
 
-```bash
-npm test
-```
+`npm test` runs 64 Jest and Supertest tests in `tests/api.test.js` against a separate test database. They cover CRUD for every resource, validation and error cases, registration, login, logout, missing and fake tokens, role checks, ownership checks, search, filters, pagination, and daily progress.
 
-`tests/api.test.js` has 35 Jest and Supertest tests covering every resource, including successful requests, missing fields, invalid values, duplicates, invalid IDs, and records that do not exist. Jest sets `NODE_ENV` to `test`, so the tests use `hydration_test.db` and never change your development data.
+## Deploying to Render
 
-## Sample Data
-Running `npm run seed` creates:
-- 5 users (`maya_patel`, `jordan_lee`, `sofia_martinez`, `ethan_brooks`, `aisha_johnson`)
-- 6 conditions with source links (Pregnancy, Breastfeeding, Fever, Kidney Stones, Heart Failure, Chronic Kidney Disease)
-- 6 user condition links
-- 5 goals, one for each user
-- 20 intake logs
+1. Create a Web Service from this repository. Build command: `npm install && npm rebuild sqlite3 --build-from-source` (builds the SQLite driver for Render's Linux). Start command: `npm run render-start`.
+2. Set `JWT_SECRET`, `SEED_PASSWORD`, `DB_NAME=hydration.db`, and `NODE_ENV=production`.
+3. The free plan sleeps when unused, so the first request can take about 50 seconds. The SQLite database resets to the sample data on every restart.
 
-The condition adjustment values are sample data for testing, not medical advice.
+## Future improvements
 
-## Postman Screenshots
+- Calculate each user's daily goal from their weight, age, activity level, climate, and conditions
+- Water reminders using `reminderIntervalMinutes`
+- Weekly and monthly history with streaks
+- PostgreSQL so data is kept when the server restarts
+- Password reset and login rate limiting
 
-### Get All Users
-![Get all users](screenshots/get-all-users.jpg)
+## Postman screenshots
 
-### Get User by ID
-![Get user by ID](screenshots/get-user-by-id.jpg)
-
-### Create User
-![Create user](screenshots/create-user.jpg)
-
-### Update User
-![Update user](screenshots/update-user.jpg)
-
-### Delete User
-![Delete user](screenshots/delete-user.jpg)
-
-### Create Intake Log
-![Create intake log](screenshots/create-intake-log.jpg)
-
-### Validation Error (400)
-![Validation error](screenshots/validation-error.jpg)
-
-### Not Found Error (404)
-![Not found error](screenshots/not-found-error.jpg)
-
-## Project Structure
-
-```
-Hydration-Helper-API/
-├── database/
-│   ├── models/
-│   │   ├── User.js
-│   │   ├── Condition.js
-│   │   ├── UserCondition.js
-│   │   ├── IntakeLog.js
-│   │   └── Goal.js
-│   ├── connection.js   # Sequelize connection
-│   ├── setup.js        # Relationships and database setup
-│   └── seed.js         # Sample data seeding
-├── middleware/
-│   ├── logger.js       # Request logging
-│   ├── validateId.js   # Checks the :id in the URL
-│   ├── requireBody.js  # Checks POST and PUT have a body
-│   ├── notFound.js     # 404 handler
-│   └── errorHandler.js # Error handling
-├── routes/
-│   ├── users.js
-│   ├── conditions.js
-│   ├── userConditions.js
-│   ├── intakeLogs.js
-│   └── goals.js
-├── screenshots/        # Postman screenshots
-├── tests/
-│   └── api.test.js     # Jest and Supertest tests
-├── server.js           # Main server file
-├── package.json
-├── .env                # Environment variables
-├── .gitignore
-└── README.md
-```
-
-### Environment Variables
-- `DB_NAME` - Database file name
-- `DB_TEST_NAME` - Database file name used when running tests
-- `NODE_ENV` - Environment (development/test)
-- `PORT` - Server port (default: 3000)
+| Request | Screenshot |
+|---|---|
+| Get all users | ![Get all users](screenshots/get-all-users.jpg) |
+| Get user by ID | ![Get user by ID](screenshots/get-user-by-id.jpg) |
+| Create user | ![Create user](screenshots/create-user.jpg) |
+| Update user | ![Update user](screenshots/update-user.jpg) |
+| Delete user | ![Delete user](screenshots/delete-user.jpg) |
+| Create intake log | ![Create intake log](screenshots/create-intake-log.jpg) |
+| Validation error (400) | ![Validation error](screenshots/validation-error.jpg) |
+| Not found error (404) | ![Not found error](screenshots/not-found-error.jpg) |
 
 ## Author
 
-Ronan Christie
-
-Application Development I: Backend
+Ronan Christie, Application Development I: Backend
